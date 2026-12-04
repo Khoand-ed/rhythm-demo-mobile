@@ -145,6 +145,6 @@ Only an Android build compiles all of them, and no CI makes one.
   missing-audio errors on boot are expected, not a regression.
 - `Assets/Arknights/Resources/LocalArt/` is gitignored too: the operators' reference art, reinstalled by
   `Arknights/Art/Install Placeholder Operator Art`. The game runs without it - the operators show their
-  tracked placeholders and the stage and Home screen stay empty.
+  tracked placeholders, the stage stays empty and Home shows the placeholder splash.
 - Commit messages follow Conventional Commits (`feat(depot): ...`).
 - Do not commit or push unless asked.

@@ -56,7 +56,7 @@ namespace Data.Char {
             [Tooltip("Which of battleRig's animations answer which event. CharMeta.GetBattleMotion.")]
             public OperatorMotion battleMotion;
 
-            [Tooltip("The operator on the Home screen. CharMeta.GetHomeRig.")]
+            [Tooltip("The Building set, a base chibi. No longer shown on Home, which stands the splash. CharMeta.GetHomeRig.")]
             public SkeletonDataAsset homeRig;
         }
 
