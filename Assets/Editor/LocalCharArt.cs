@@ -19,7 +19,7 @@ namespace Arknights.EditorTools {
     ///
     /// 装什么 / For each operator in Stands below, from one source root:
     ///   BattleFront set -> the rig on the rhythm stage, with its motion table (CharacterPresenter)
-    ///   Building set    -> a base chibi; installed, not shown anywhere yet  (Home stands the splash)
+    ///   Building set    -> the base chibi walking the Manufacture room       (ManufactureChibi)
     ///   one picture     -> the splash, whole and uncut, with where the      (Roster, operator detail,
     ///                      figure and the face are on it                     CharSelect, Gacha, dialogue)
     ///                      avatar, a face cut from it                       (CharSelect grid, Gacha tabs)
@@ -184,15 +184,15 @@ namespace Arknights.EditorTools {
 
             foreach (Stand stand in ready) {
                 SkeletonDataAsset battleRig = ImportSpine(SetDir(stand, true), LocalName(stand, true));
-                SkeletonDataAsset homeRig = ImportSpine(SetDir(stand, false), LocalName(stand, false));
+                SkeletonDataAsset baseRig = ImportSpine(SetDir(stand, false), LocalName(stand, false));
 
                 // 补一次贴图 / The importer assigns a page texture only if it can load it at that instant, and
                 // does not say so when it cannot - the material is then built bare. Assign it here, explicitly.
                 EnsureTexture(battleRig, SetPath(stand, true) + ".png");
-                EnsureTexture(homeRig, SetPath(stand, false) + ".png");
+                EnsureTexture(baseRig, SetPath(stand, false) + ".png");
 
                 // 材质必须带图 / A rig whose material has no texture draws nothing, and says nothing about it.
-                if (!HasTexture(battleRig) || !HasTexture(homeRig)) {
+                if (!HasTexture(battleRig) || !HasTexture(baseRig)) {
                     report.Add($"  {stand.id}: FAILED, a Spine set did not import with its texture. Remove Local " +
                                "Character Art, then install again.");
                     continue;
@@ -202,7 +202,7 @@ namespace Arknights.EditorTools {
                 Sprite splash = AssetDatabase.LoadAssetAtPath<Sprite>(Dir(stand) + "/splash.png");
                 Sprite avatar = AssetDatabase.LoadAssetAtPath<Sprite>(Dir(stand) + "/avatar.png");
                 Framing(Path.Combine(source, stand.folder, stand.picture), stand, out Rect figure, out Rect face);
-                string framing = Register(registry, stand, splash, figure, face, avatar, battleRig, motion, homeRig);
+                string framing = Register(registry, stand, splash, figure, face, avatar, battleRig, motion, baseRig);
 
                 string size = splash != null ? $"{splash.rect.width}x{splash.rect.height}" : "MISSING";
                 report.Add($"  {stand.id}: from {stand.folder} - {copied[stand]} file(s) written, motion table " +
@@ -235,6 +235,8 @@ namespace Arknights.EditorTools {
 
         private static string Dir(Stand stand) => Root + "/" + stand.id;
 
+        // "Home" 是旧名 / The Building set's folder keeps the name it had while Home stood it: renaming it
+        // would leave every existing install's files behind and import the set again.
         private static string SetDir(Stand stand, bool battle) => Dir(stand) + (battle ? "/Battle" : "/Home");
 
         private static string Exported(Stand stand, bool battle) => battle ? stand.battle : stand.home;
@@ -646,7 +648,7 @@ namespace Arknights.EditorTools {
         // install from before splashes were kept whole put there, which the whole splash replaces.
         // Returns what it did with the framing, for the log.
         private static string Register(CharArtOverrides registry, Stand stand, Sprite splash, Rect figure, Rect face,
-                                       Sprite avatar, SkeletonDataAsset battle, OperatorMotion motion, SkeletonDataAsset home) {
+                                       Sprite avatar, SkeletonDataAsset battle, OperatorMotion motion, SkeletonDataAsset building) {
             CharArtOverrides.Entry entry = registry.entries.Find(e => e != null && e.charId == stand.id);
             if (entry == null) {
                 entry = new CharArtOverrides.Entry { charId = stand.id };
@@ -659,7 +661,7 @@ namespace Arknights.EditorTools {
             if (entry.avatar == null) entry.avatar = avatar;
             if (entry.battleRig == null) entry.battleRig = battle;
             if (entry.battleMotion == null) entry.battleMotion = motion;
-            if (entry.homeRig == null) entry.homeRig = home;
+            if (entry.baseRig == null) entry.baseRig = building;
 
             // 取景只配这张立绘 / The rectangles describe this picture only: a portrait set by hand to
             // something else keeps empty ones, and SplashFrame shows it whole.

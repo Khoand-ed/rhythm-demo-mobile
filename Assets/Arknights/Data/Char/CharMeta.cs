@@ -100,8 +100,10 @@ namespace Data.Char {
         [Header("战斗骨骼"), SerializeField]
         private SkeletonDataAsset battleRig;
 
-        [Header("主页骨骼"), SerializeField]
-        private SkeletonDataAsset homeRig;
+        // 基建骨骼 / The base chibi - the Building set, with Move, Relax and Interact - that walks the
+        // Manufacture room. It stood on Home until Home showed the splash, hence its serialized name.
+        [Header("基建骨骼"), SerializeField, FormerlySerializedAs("homeRig")]
+        private SkeletonDataAsset baseRig;
 
         // 战斗骨骼的动作表 / Which of battleRig's animations answer which event. Empty is fine: the
         // stage falls back to its own default table, clip by clip.
@@ -193,9 +195,9 @@ namespace Data.Char {
             return local != null && local.battleRig != null ? local.battleRig : battleRig;
         }
 
-        public SkeletonDataAsset GetHomeRig() {
+        public SkeletonDataAsset GetBaseRig() {
             CharArtOverrides.Entry local = LocalArt();
-            return local != null && local.homeRig != null ? local.homeRig : homeRig;
+            return local != null && local.baseRig != null ? local.baseRig : baseRig;
         }
 
         // 动作表跟着骨骼走 / The motion table goes with the rig it describes: local art brings its own,

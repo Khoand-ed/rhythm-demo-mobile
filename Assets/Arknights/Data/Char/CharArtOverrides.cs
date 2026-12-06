@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Spine.Unity;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Data.Char {
     /// <summary>
@@ -56,8 +57,11 @@ namespace Data.Char {
             [Tooltip("Which of battleRig's animations answer which event. CharMeta.GetBattleMotion.")]
             public OperatorMotion battleMotion;
 
-            [Tooltip("The Building set, a base chibi. No longer shown on Home, which stands the splash. CharMeta.GetHomeRig.")]
-            public SkeletonDataAsset homeRig;
+            // 旧名 homeRig / Installed as homeRig while it stood on Home; the old name keeps every registry
+            // made before the rename, so nothing has to be installed again.
+            [Tooltip("The Building set, the base chibi that walks the Manufacture room. CharMeta.GetBaseRig.")]
+            [FormerlySerializedAs("homeRig")]
+            public SkeletonDataAsset baseRig;
         }
 
         public List<Entry> entries = new List<Entry>();

@@ -336,9 +336,14 @@ stand.
 - **The room.**
   - ROOM chooses up to five owned operators to stand in it. Until the player chooses, the first five
     in the save stand. The choice is kept on the device, per server, not on the account.
-  - Tapping an operator bounces them and they say a line. The lines are
+  - They walk the floor the way a gacha game's base shows its operators: each starts in its slot,
+    stands a few seconds, walks somewhere else on the floor, stands again (`ManufactureWander`). They
+    are drawn with their base rig - the Building set, with Move, Relax and Interact. The room's
+    `walkSpeed` and `wallMargin` are in the Inspector.
+  - Tapping an operator stops them to react (Interact) and they say a line. The lines are
     `Assets/Manufacture/Resources/Manufacture/ManufactureLines.asset`, edited in the Inspector.
-  - On a clone without the local art (below), no operator has a battle rig, so the room stays empty.
+  - An operator with only a battle rig stands in place and bounces when tapped. On a clone without
+    the local art (below), no operator has either rig, so the room stays empty.
 - **The switch.** Manufacture is behind the **Manufacture** feature flag on the admin page, off in a new
   database. With it off, the screen says Manufacture is unavailable, the server refuses its calls and
   no blueprint is paid; they are caught up once it is on.
