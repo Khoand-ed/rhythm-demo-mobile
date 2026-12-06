@@ -361,8 +361,8 @@ namespace UI.Sub {
         ///
         /// 按下就锁住 / START and LOG OUT are locked while it runs: a second tap would race the first for
         /// the player's save, and a sign-out would pull the session out from under it. They are given
-        /// back whenever it does not move on - the game closed, the server out of reach - so START is
-        /// the retry.
+        /// back whenever it does not move on: the game closed, or the server out of reach, where the
+        /// dialog's tick runs this again (<see cref="OfferRetry"/>).
         /// </summary>
         private async void StartGame() {
             if (resuming) return;
@@ -403,9 +403,7 @@ namespace UI.Sub {
                         break;
 
                     case SessionResume.Next.TryAgain:
-                        // 开始键就是重试 / START is the retry: the reason, one tick, and START still there.
-                        CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK,
-                            $"{result.Message}\nTap START to try again.");
+                        OfferRetry(result.Message);
                         break;
                 }
             } catch (Exception e) {
@@ -415,6 +413,30 @@ namespace UI.Sub {
                 resuming = false;
                 if (!movedOn && this != null) SetTitleBusy(false);
             }
+        }
+
+        /// <summary>
+        /// 勾就是重试 / The server could not be reached: the reason and one tick, and the tick tries
+        /// again - still out of reach, this same dialog comes back. Closing it was all the tick did, and
+        /// a player offline was left to guess that START was the way to try again.
+        ///
+        /// 自己关 / The tick closes the dialog itself: the dialog wires its own close only once it has
+        /// faded in, and a quick tap would otherwise retry with it still open. Then a short wait for it
+        /// to fade, and START's whole check again - config first, then the session - with the title
+        /// locked meanwhile exactly as for a tap on START. Android Back presses the same tick.
+        /// </summary>
+        private void OfferRetry(string reason) {
+            CommonDialogUI dialog = CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK,
+                $"{reason}\nTap the tick to try again.");
+            if (dialog == null) return;
+
+            dialog.AddBackListener(() => {
+                UIManager.Inst().Hide("CommonDialogUI");
+                SetTitleBusy(true);
+                Delay.add(() => {
+                    if (this != null) StartGame();
+                }, 0.3f);
+            });
         }
 
         /// <summary>

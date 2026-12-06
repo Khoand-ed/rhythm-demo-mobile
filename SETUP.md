@@ -107,8 +107,8 @@ XLua, Spine and DOTween under `Assets/Plugins/`.
      START waits for the game to open;
    - the session has ended (30 days unused, or revoked) - "Your session has ended",
      the device lets it go, and the title shows the sign-in buttons again;
-   - the server cannot be reached - the reason with one tick; the session is kept and
-     START is the retry.
+   - the server cannot be reached - the reason with one tick, and the tick tries again:
+     still out of reach, the same dialog comes back. The session is kept throughout.
 
    LOG OUT asks first (tick to sign out, cross to stay), then shows the sign-in
    buttons. Returning to the login screen from Settings signs out too. START and LOG
