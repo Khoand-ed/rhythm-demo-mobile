@@ -19,7 +19,7 @@ namespace Arknights.EditorTools {
     ///
     /// 装什么 / For each operator in Stands below, from one source root:
     ///   BattleFront set -> the rig on the rhythm stage, with its motion table (CharacterPresenter)
-    ///   Building set    -> the rig on the Home screen                       (HomeStandby)
+    ///   Building set    -> a base chibi; installed, not shown anywhere yet  (Home stands the splash)
     ///   one picture     -> the splash, whole and uncut, with where the      (Roster, operator detail,
     ///                      figure and the face are on it                     CharSelect, Gacha, dialogue)
     ///                      avatar, a face cut from it                       (CharSelect grid, Gacha tabs)
