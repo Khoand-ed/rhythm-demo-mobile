@@ -22,8 +22,9 @@ other way: predefined assemblies auto-reference every asmdef, never the reverse.
 | `Rhythm.Core` (asmdef) | `Assets/Source/Script/Core/` — judging, health, fever, chart data | UnityEngine only |
 | `Promuse.Net` (asmdef) | `Assets/Promuse.Net/` — wire contracts, HTTP transport, token store | UnityEngine, Newtonsoft |
 | `Promuse.Manufacture` (asmdef) | `Assets/Manufacture/` — Manufacture's data, its screen and the room's operators | `Arknights`, `Promuse.Net`, DOTween, Spine, TMP, uGUI |
+| `Promuse.Content.Editor` (asmdef, Editor only) | `Assets/Editor/Content/` — content-release tooling: the code hash an APK and a release must share | `Promuse.Net` |
 | `Assembly-CSharp` (default) | `Assets/Source/Script/`, `Assets/Bridge/` | **everything above** |
-| `Assembly-CSharp-Editor` (default) | `Assets/Editor/` | everything above |
+| `Assembly-CSharp-Editor` (default) | `Assets/Editor/` (except `Content/`) | everything above |
 
 Consequences that come up constantly:
 
