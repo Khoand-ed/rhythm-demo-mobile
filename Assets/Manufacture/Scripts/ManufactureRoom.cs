@@ -93,7 +93,10 @@ namespace Promuse.Manufacture {
                 // 朝向房间中间 / The left half faces right, into the room; the right half faces left.
                 bool faceLeft = X(slot) > 0.5f;
                 IReadOnlyList<string> said = lines != null ? lines.For(standing[i]) : null;
-                slot.Stand(standing[i], metas[i], graphicMaterial, chibiHeight, faceLeft, said, Floor(slot), walkSpeed);
+                // 地面每次走之前再量 / The floor is measured again before every walk, not here: the station
+                // cards are switched on after the room is drawn, and follow the screen's edges.
+                ManufactureChibi walker = slot;
+                slot.Stand(standing[i], metas[i], graphicMaterial, chibiHeight, faceLeft, said, () => Floor(walker), walkSpeed, wallMargin);
             }
         }
 

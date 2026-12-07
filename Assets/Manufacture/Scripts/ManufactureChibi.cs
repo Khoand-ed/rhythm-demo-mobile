@@ -89,6 +89,10 @@ namespace Promuse.Manufacture {
         private Tween bounce;
         private float homeX;
         private bool homeSet;
+        private Func<Vector2?> floor;
+        private float edge;
+        private float bubbleX;
+        private bool bubbleXSet;
 
         private RectTransform Slot => (RectTransform)transform;
 
@@ -101,14 +105,24 @@ namespace Promuse.Manufacture {
         /// place. False, leaving the slot empty, for an operator with neither rig - every one, on a clone
         /// without the local art.
         /// </summary>
-        /// <param name="floor">Floor x the operator may walk between; null, or too narrow, to stand still.</param>
+        /// <param name="floor">
+        /// The floor x the operator may walk between, asked again before every walk (ManufactureWander);
+        /// null - always, or at that moment - to stand still.
+        /// </param>
+        /// <param name="edge">
+        /// How far past the floor's ends the room is still clear - the margin the floor keeps from what
+        /// stands over it - so a line's bubble near an end is moved in rather than drawn under it.
+        /// </param>
         public bool Stand(string id, CharMeta meta, Material material, float height, bool faceLeft, IReadOnlyList<string> said,
-                          Vector2? floor = null, float speed = 0f) {
+                          Func<Vector2?> floor = null, float speed = 0f, float edge = 0f) {
             Leave();
             if (meta == null) return false;
 
+            // 基建骨骼要能站 / A base rig with no standing pose would show its setup pose - every prop its other
+            // animations use - or walk on the spot after its first walk: such a rig stands in its battle rig.
             SkeletonDataAsset rig = meta.GetBaseRig();
-            bool baseRig = rig != null && rig.GetSkeletonData(true) != null;
+            Spine.SkeletonData baseData = rig != null ? rig.GetSkeletonData(true) : null;
+            bool baseRig = baseData != null && Has(baseData, BaseIdleNames);
             if (!baseRig) rig = meta.GetBattleRig();
             if (rig == null || rig.GetSkeletonData(true) == null) return false;
 
@@ -153,9 +167,10 @@ namespace Promuse.Manufacture {
             rect.localScale = new Vector3(scale, scale, 1f);
 
             // 会走才走 / A rig that can walk, on a floor wide enough, wanders it from home.
-            if (move != null && floor.HasValue) {
-                var walk = new ManufactureWander(homeX, floor.Value.x, floor.Value.y, speed, faceLeft, () => UnityEngine.Random.value);
-                if (walk.CanWalk) wander = walk;
+            this.floor = floor;
+            this.edge = edge;
+            if (move != null && floor != null && speed > 0f) {
+                wander = new ManufactureWander(homeX, floor, speed, faceLeft, () => UnityEngine.Random.value);
             }
 
             Face(faceLeft);
@@ -193,6 +208,7 @@ namespace Promuse.Manufacture {
 
             graphic = null;
             wander = null;
+            floor = null;
             idle = move = interact = null;
             OperatorId = null;
             lines = null;
@@ -215,11 +231,17 @@ namespace Promuse.Manufacture {
             if (graphic == null || Time.unscaledTime < nextTap) return;
             nextTap = Time.unscaledTime + TapCooldown;
 
+            // 站住说话 / They stop for as long as the line is up, whichever reaction plays, so the bubble never
+            // slides away with them mid-line.
             if (interact != null) {
-                wander?.Interact(interact.Duration);
+                wander?.Interact(Mathf.Max(interact.Duration, BubbleSeconds));
                 graphic.AnimationState.SetAnimation(0, interact, false);
                 if (idle != null) graphic.AnimationState.AddAnimation(0, idle, true, 0f);
             } else {
+                if (wander != null) {
+                    wander.Interact(BubbleSeconds);
+                    Play(ManufactureWander.Pose.Relax);
+                }
                 bounce?.Kill();
                 figure.localScale = Vector3.one;
                 bounce = figure.DOPunchScale(new Vector3(0.06f, 0.12f, 0f), 0.2f, 6, 0.5f).SetUpdate(true);
@@ -230,6 +252,7 @@ namespace Promuse.Manufacture {
 
             lastLine = line;
             bubbleText.text = line;
+            KeepBubbleInside();
             bubble.SetActive(true);
             bubbleUntil = Time.unscaledTime + BubbleSeconds;
             Spoke?.Invoke(this);
@@ -270,6 +293,47 @@ namespace Promuse.Manufacture {
                     if (idle != null && (current == null || current.Animation != idle)) graphic.AnimationState.SetAnimation(0, idle, true);
                     break;
             }
+        }
+
+        // 气泡不进卡片底下 / The bubble is wider than the operator: near an end of the floor it moves in, so
+        // it stays inside the clear room - the floor plus the edge it keeps - and none of it is drawn under a
+        // station card.
+        private void KeepBubbleInside() {
+            RectTransform box = bubble.transform as RectTransform;
+            if (box == null) return;
+
+            if (!bubbleXSet) {
+                bubbleX = box.anchoredPosition.x;
+                bubbleXSet = true;
+            }
+
+            float shift = 0f;
+            Vector2? clear = floor?.Invoke();
+            if (clear.HasValue) {
+                float half = box.rect.width * 0.5f;
+                float x = Slot.anchoredPosition.x + bubbleX;
+                shift = ShiftInside(x - half, x + half, clear.Value.x - edge, clear.Value.y + edge);
+            }
+
+            box.anchoredPosition = new Vector2(bubbleX + shift, box.anchoredPosition.y);
+        }
+
+        /// <summary>
+        /// How far to move something spanning <paramref name="left"/> to <paramref name="right"/> so it lies
+        /// inside <paramref name="lo"/> to <paramref name="hi"/>: 0 when it already does. Something wider
+        /// than the space is lined up on its left.
+        /// </summary>
+        public static float ShiftInside(float left, float right, float lo, float hi) {
+            if (left < lo) return lo - left;
+            if (right > hi) return Mathf.Max(hi - right, lo - left);
+            return 0f;
+        }
+
+        private static bool Has(Spine.SkeletonData data, string[] names) {
+            foreach (string animationName in names) {
+                if (!string.IsNullOrEmpty(animationName) && data.FindAnimation(animationName) != null) return true;
+            }
+            return false;
         }
 
         // 朝向 / Rigs are drawn facing right.

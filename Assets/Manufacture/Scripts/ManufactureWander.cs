@@ -11,6 +11,11 @@ namespace Promuse.Manufacture {
     /// pose they are in. ManufactureChibi plays the poses on the rig and moves the slot. Plain C# so the
     /// rules are tested without a rig or a frame.
     ///
+    /// 每次走之前量地面 / The floor is asked for at the start of every walk, not once: what stands over it
+    /// (the station cards) can be switched on after the operator was placed, and moves with the screen's
+    /// edges when the window changes width. A floor that is not there - nothing measured yet, or home under
+    /// a card - keeps them standing until the next time they would walk.
+    ///
     /// 只是表现 / Presentation: the server replays no part of Manufacture, so the chance is the caller's -
     /// UnityEngine.Random in the room, a fixed sequence in a test.
     /// </summary>
@@ -24,8 +29,9 @@ namespace Promuse.Manufacture {
         public const float RelaxMin = 2f;
         public const float RelaxMax = 6f;
 
-        public float MinX { get; }
-        public float MaxX { get; }
+        /// <summary>The floor as last measured: at the start, and at the start of each walk since.</summary>
+        public float MinX { get; private set; }
+        public float MaxX { get; private set; }
 
         /// <summary>Canvas pixels a second.</summary>
         public float Speed { get; }
@@ -38,21 +44,28 @@ namespace Promuse.Manufacture {
         public float Target { get; private set; }
 
         private readonly Func<float> random;
+        private readonly Func<Vector2?> floor;
         private float timer;
 
+        /// <summary>A floor that never changes, from <paramref name="minX"/> to <paramref name="maxX"/>.</summary>
         /// <param name="random">0 to 1, inclusive of 0.</param>
-        public ManufactureWander(float x, float minX, float maxX, float speed, bool faceLeft, Func<float> random) {
-            MinX = Mathf.Min(minX, maxX);
-            MaxX = Mathf.Max(minX, maxX);
+        public ManufactureWander(float x, float minX, float maxX, float speed, bool faceLeft, Func<float> random)
+            : this(x, () => new Vector2(minX, maxX), speed, faceLeft, random) { }
+
+        /// <param name="floor">The floor x they may walk between, asked again before every walk; null to stand.</param>
+        /// <param name="random">0 to 1, inclusive of 0.</param>
+        public ManufactureWander(float x, Func<Vector2?> floor, float speed, bool faceLeft, Func<float> random) {
+            this.floor = floor ?? (() => null);
             Speed = Mathf.Max(0f, speed);
             this.random = random ?? (() => 0.5f);
 
-            X = Mathf.Clamp(x, MinX, MaxX);
+            X = x;
+            if (Measure()) X = Mathf.Clamp(x, MinX, MaxX);
             FaceLeft = faceLeft;
             Rest();
         }
 
-        /// <summary>The floor is wide enough to walk on at all.</summary>
+        /// <summary>The floor, as last measured, is wide enough to walk on at all.</summary>
         public bool CanWalk => Speed > 0f && MaxX - MinX >= MinStep;
 
         /// <summary>
@@ -104,10 +117,23 @@ namespace Promuse.Manufacture {
             timer = Mathf.Lerp(RelaxMin, RelaxMax, random());
         }
 
-        // 去别处 / Somewhere at least MinStep away: a pick too close goes MinStep on, the other way when
-        // that would leave the floor. A floor too narrow to walk on keeps them standing.
+        // 量地面 / The floor now. False, and an empty floor, when there is none to walk.
+        private bool Measure() {
+            Vector2? now = floor();
+            if (!now.HasValue) {
+                MinX = MaxX = X;
+                return false;
+            }
+
+            MinX = Mathf.Min(now.Value.x, now.Value.y);
+            MaxX = Mathf.Max(now.Value.x, now.Value.y);
+            return true;
+        }
+
+        // 去别处 / Somewhere at least MinStep away on the floor as it is now: a pick too close goes MinStep
+        // on, the other way when that would leave the floor. No floor, or one too narrow, keeps them standing.
         private bool Walk() {
-            if (!CanWalk) {
+            if (!Measure() || !CanWalk) {
                 Rest();
                 return false;
             }

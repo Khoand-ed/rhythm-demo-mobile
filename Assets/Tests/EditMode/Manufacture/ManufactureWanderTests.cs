@@ -127,6 +127,48 @@ public class ManufactureWanderTests
         Assert.AreEqual(490f, ManufactureRoom.Span(600f, -1200f, 1200f, cards, 90f).Value.x, Tolerance, "clear of it");
     }
 
+    // ------------------------------------------------------------------ the floor, asked before every walk
+
+    [Test]
+    public void NoFloorYet_TheyStand_ThenWalkOnceThereIsOne()
+    {
+        // The station cards are switched on after the room is drawn: until the floor is measured, no walk.
+        UnityEngine.Vector2? now = null;
+        var wander = new ManufactureWander(0f, () => now, 70f, false, Sequence(0f, 0.9f));
+
+        Assert.IsFalse(wander.Step(ManufactureWander.RelaxMin), "nothing to walk on");
+        Assert.AreEqual(ManufactureWander.Pose.Relax, wander.Current);
+
+        now = new UnityEngine.Vector2(-400f, 400f);
+        Assert.IsTrue(wander.Step(ManufactureWander.RelaxMax), "the floor is there now");
+        Assert.AreEqual(ManufactureWander.Pose.Move, wander.Current);
+    }
+
+    [Test]
+    public void AFloorThatShrinks_IsWhereTheNextWalkGoes()
+    {
+        // The window narrows (split screen): the cards move in, and the next walk stays between them.
+        UnityEngine.Vector2? now = new UnityEngine.Vector2(-560f, 560f);
+        var wander = new ManufactureWander(0f, () => now, 70f, false, Sequence(0f, 0.99f));
+
+        now = new UnityEngine.Vector2(-320f, 320f);
+        wander.Step(ManufactureWander.RelaxMin);
+
+        Assert.AreEqual(-320f, wander.MinX, Tolerance);
+        Assert.AreEqual(320f, wander.MaxX, Tolerance);
+        Assert.LessOrEqual(wander.Target, 320f);
+    }
+
+    [Test]
+    public void ABubbleNearAnEnd_MovesIn_AndOnlyAsFarAsItMust()
+    {
+        // A 360 px bubble over feet at 566, the clear room ending at 656 (the card's edge): 90 px in.
+        Assert.AreEqual(-90f, ManufactureChibi.ShiftInside(386f, 746f, -656f, 656f), Tolerance);
+        Assert.AreEqual(90f, ManufactureChibi.ShiftInside(-746f, -386f, -656f, 656f), Tolerance);
+        Assert.AreEqual(0f, ManufactureChibi.ShiftInside(-180f, 180f, -656f, 656f), Tolerance, "already inside");
+        Assert.AreEqual(10f, ManufactureChibi.ShiftInside(-110f, 250f, -100f, 100f), Tolerance, "wider than the room: lined up on its left");
+    }
+
     [Test]
     public void TheyStartInsideTheFloor_WhereverTheSlotWas()
     {
