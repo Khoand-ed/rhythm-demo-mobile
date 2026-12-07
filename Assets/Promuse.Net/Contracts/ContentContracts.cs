@@ -30,7 +30,11 @@ namespace Promuse.Contracts.Content
     /// device, so two releases that share a bundle share the file.
     /// </param>
     /// <param name="Size">Bytes, so a device can say how much it will download before it starts.</param>
-    /// <param name="Dependencies">Names of the bundles this one needs loaded first. Empty, never null.</param>
+    /// <param name="Dependencies">
+    /// Every bundle this one needs loaded first - the whole transitive set, as
+    /// <c>AssetBundleManifest.GetAllDependencies</c> returns it, so a loader that walks one level loads
+    /// them all. Empty, never null. <see cref="ContentRules.Validate"/> refuses a set that is not closed.
+    /// </param>
     public sealed record ContentFile(string Name, string Sha256, long Size, IReadOnlyList<string> Dependencies);
 
     /// <summary>A chart the release carries, so the server can refuse a release it would judge differently.</summary>
@@ -50,9 +54,10 @@ namespace Promuse.Contracts.Content
     /// The editor that built the bundles. A bundle loads only in a player of the same Unity version.
     /// </param>
     /// <param name="CodeHash">
-    /// The game's C# the bundles were built against (the editor's <c>CodeHash</c>). A device whose APK
-    /// carries another one must update the APK: a bundle can name a component, or a field, its code
-    /// does not have.
+    /// The game's code the bundles were built against (the editor's <c>CodeHash</c>). A release is only
+    /// ever handed to an APK that carries the same one: a bundle can name a component, a field or - for
+    /// Lua - a method that other code does not have. The server keeps a live release per code hash, so
+    /// a new APK and the one before it each get the release built for them while both are in use.
     /// </param>
     /// <param name="OperatorsHash">
     /// <c>RulesetFingerprint.ComputeOperators</c> over the operators the release's CharMetas describe.
@@ -71,15 +76,23 @@ namespace Promuse.Contracts.Content
         IReadOnlyList<ContentChart> Charts);
 
     /// <summary>
-    /// Which release is live: what <c>GET /v1/content/current</c> answers. The only thing about
-    /// content that ever changes, and the only part that does not come from the CDN.
+    /// Which release is live for one APK: what <c>GET /v1/content/current</c> answers when the device
+    /// sends its platform and its code hash. The only thing about content that ever changes, and the
+    /// only part that does not come from the CDN. A server with no release for that code hash answers
+    /// 204 instead, and the device keeps what it has.
     /// </summary>
-    /// <param name="Version">The activation's number. Also the answer's ETag, so a device that is current gets a 304.</param>
+    /// <param name="Version">
+    /// The activation's number, for the admin page and the logs. Not the ETag: a database rebuilt or
+    /// restored numbers its activations again, and a device holding an old "3" would be told a different
+    /// release 3 is the one it has. The ETag is <paramref name="ManifestSha256"/>, which names the content.
+    /// </param>
     /// <param name="ManifestPath">Where the manifest is, under any of <paramref name="BaseUrls"/> (<see cref="ContentPaths.Manifest"/>).</param>
     /// <param name="ManifestSha256">
-    /// The manifest file's <see cref="ContentHash.Of(byte[])"/>. The link that lets a device trust a
-    /// file from the CDN: it came from this server over TLS, and every bundle hash is inside what it covers.
+    /// The manifest file's <see cref="ContentHash.Of(byte[])"/>, and the answer's ETag. The link that lets
+    /// a device trust a file from the CDN: it came from this server over TLS, and every bundle hash is
+    /// inside what it covers.
     /// </param>
+    /// <param name="CodeHash">The code hash the release was built for - the one the device sent. A device checks it all the same.</param>
     /// <param name="TotalBytes">Every file of the release, counted once - not what a given device still lacks.</param>
     /// <param name="BaseUrls">
     /// Where the files are, tried in order. A relative one ("/content/") is joined to the server the
@@ -433,6 +446,41 @@ namespace Promuse.Contracts.Content
                         errors.Add($"{at} depends on '{dependency}', which the release does not carry.");
                     else if (!dependencies.Add(dependency))
                         errors.Add($"{at} lists '{dependency}' twice.");
+                }
+            }
+
+            ValidateClosure(files, errors);
+        }
+
+        /// <summary>
+        /// 依赖要完整 / Each file's dependencies must be the whole transitive set: everything a dependency
+        /// needs is in the list too (or is the file itself - bundles may need each other). A loader walks
+        /// one level, so a list that stops short loads a bundle whose own dependencies never arrive:
+        /// missing materials and sprites, and no error to say why.
+        /// </summary>
+        private static void ValidateClosure(IReadOnlyList<ContentFile> files, List<string> errors)
+        {
+            var byName = new Dictionary<string, ContentFile>(StringComparer.Ordinal);
+            foreach (ContentFile file in files)
+            {
+                if (file?.Name != null && file.Dependencies != null && !byName.ContainsKey(file.Name)) byName[file.Name] = file;
+            }
+
+            for (int i = 0; i < files.Count; i++)
+            {
+                ContentFile file = files[i];
+                if (file?.Name == null || file.Dependencies == null) continue;
+
+                var listed = new HashSet<string>(file.Dependencies, StringComparer.Ordinal);
+                foreach (string dependency in file.Dependencies)
+                {
+                    if (dependency == null || !byName.TryGetValue(dependency, out ContentFile needed)) continue;
+
+                    foreach (string further in needed.Dependencies)
+                    {
+                        if (further != file.Name && further != null && !listed.Contains(further))
+                            errors.Add($"files[{i}] depends on '{dependency}', which needs '{further}': dependencies must be the whole transitive set.");
+                    }
                 }
             }
         }

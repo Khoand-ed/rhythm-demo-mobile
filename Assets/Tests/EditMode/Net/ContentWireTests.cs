@@ -78,6 +78,36 @@ public class ContentWireTests
     }
 
     [Test]
+    public void AMillionAs_HashToThePublishedValue()
+    {
+        byte[] million = new byte[1000000];
+        for (int i = 0; i < million.Length; i++) million[i] = (byte)'a';
+
+        Assert.AreEqual("cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0", ContentHash.Of(million));
+    }
+
+    // 两边钉同一个数 / Every length from 0 to 300 bytes - across SHA-256's 55/56/64-byte padding
+    // boundaries - from a fixed formula, hashed on this runtime's managed implementation. The server's
+    // ContentContractsTests.SweepHash pins the same value on .NET, and Python's hashlib agrees with both.
+    [Test]
+    public void TheBlockBoundarySweep_IsTheValueTheServerPins()
+    {
+        StringBuilder hashes = new StringBuilder();
+
+        for (int length = 0; length <= 300; length++)
+        {
+            byte[] bytes = new byte[length];
+            for (int i = 0; i < length; i++) bytes[i] = (byte)(i * 31 + length);
+
+            hashes.Append(ContentHash.Of(bytes)).Append('\n');
+        }
+
+        Assert.AreEqual("83c3e77b234bdbb9dd91044f5c3ba952523f1a7855fcac4c397ce0bd3ef46313",
+                        ContentHash.Of(Encoding.UTF8.GetBytes(hashes.ToString())),
+                        "server/tests ContentContractsTests.SweepHash pins the same value");
+    }
+
+    [Test]
     public void AStream_HashesAsItsBytesDo()
     {
         byte[] bytes = new byte[2 * 1024 * 1024 + 5];

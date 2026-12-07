@@ -7,9 +7,11 @@ namespace Promuse.Api.Tests;
 
 /// <summary>
 /// The content release's shared definitions - hashes, names, the plan of what to download, what
-/// makes a manifest well formed - as .NET runs them. Compiled into the game too, and the Unity side
-/// (ContentContractsTests, ContentWireTests) pins the same vectors and reads the same JSON, so a case
-/// pinned here is a case the phone decides the same way.
+/// makes a manifest well formed - as .NET runs them. Compiled into the game too. Unity's
+/// ContentWireTests reads the same JSON and pins the same hash values - the FIPS 180-4 vectors, a
+/// million 'a', and <see cref="SweepHash"/> over every length from 0 to 300 - on the runtime the phone
+/// hashes with (Mono's managed SHA-256 in the editor; IL2CPP on the device, checked there by hand).
+/// The rest of the logic is the same code on both sides and is covered here.
 /// </summary>
 public class ContentContractsTests
 {
@@ -70,6 +72,34 @@ public class ContentContractsTests
 
             Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(bytes)), ContentHash.Of(bytes));
         }
+    }
+
+    /// <summary>
+    /// 两边钉同一个数 / One value over every input length from 0 to 300 bytes - across the 55/56/64-byte
+    /// padding boundaries of SHA-256's blocks - built from a fixed formula, not a random generator, so
+    /// Unity's ContentWireTests can pin the same value on Mono's managed implementation.
+    /// </summary>
+    public const string SweepHash = "83c3e77b234bdbb9dd91044f5c3ba952523f1a7855fcac4c397ce0bd3ef46313";
+
+    public static string Sweep()
+    {
+        var hashes = new StringBuilder();
+
+        for (int length = 0; length <= 300; length++)
+        {
+            byte[] bytes = new byte[length];
+            for (int i = 0; i < length; i++) bytes[i] = (byte)(i * 31 + length);
+
+            hashes.Append(ContentHash.Of(bytes)).Append('\n');
+        }
+
+        return ContentHash.Of(Encoding.UTF8.GetBytes(hashes.ToString()));
+    }
+
+    [Fact]
+    public void The_block_boundary_sweep_is_the_value_unity_pins()
+    {
+        Assert.Equal(SweepHash, Sweep());
     }
 
     [Fact]
@@ -268,6 +298,40 @@ public class ContentContractsTests
         IReadOnlyList<string> errors = ContentRules.Validate(breakIt(Manifest()));
 
         Assert.Contains(errors, e => e.Contains(expected, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Dependencies_must_be_the_whole_transitive_set()
+    {
+        ContentManifest release = Manifest() with
+        {
+            Files =
+            [
+                new ContentFile("shared/shaders", LoginSha, 1, []),
+                new ContentFile("shared/fonts", SongSha, 1, ["shared/shaders"]),
+                new ContentFile("prefab/ui", ChartSha, 1, ["shared/fonts"]),   // needs shared/shaders too
+            ],
+        };
+
+        IReadOnlyList<string> errors = ContentRules.Validate(release);
+
+        Assert.Equal(["files[2] depends on 'shared/fonts', which needs 'shared/shaders': dependencies must be the whole transitive set."], errors);
+        Assert.Empty(ContentRules.Validate(release with
+        {
+            Files = [release.Files[0], release.Files[1], release.Files[2] with { Dependencies = ["shared/fonts", "shared/shaders"] }],
+        }));
+    }
+
+    [Fact]
+    public void Bundles_may_need_each_other()
+    {
+        // AssetBundles can depend on each other both ways; GetAllDependencies lists the other one only.
+        ContentManifest release = Manifest() with
+        {
+            Files = [new ContentFile("a", LoginSha, 1, ["b"]), new ContentFile("b", SongSha, 1, ["a"])],
+        };
+
+        Assert.Empty(ContentRules.Validate(release));
     }
 
     [Theory]
