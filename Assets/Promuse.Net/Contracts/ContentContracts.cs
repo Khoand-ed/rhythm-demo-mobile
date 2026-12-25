@@ -474,7 +474,7 @@ namespace Promuse.Contracts.Content
                 var listed = new HashSet<string>(file.Dependencies, StringComparer.Ordinal);
                 foreach (string dependency in file.Dependencies)
                 {
-                    if (dependency == null || !byName.TryGetValue(dependency, out ContentFile needed)) continue;
+                    if (dependency == null || !byName.TryGetValue(dependency, out var needed)) continue;
 
                     foreach (string further in needed.Dependencies)
                     {
