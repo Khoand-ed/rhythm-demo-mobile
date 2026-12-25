@@ -1,0 +1,637 @@
+fileFormatVersion: 2
+guid: ce30c00938f29b6479bd833fa83285e6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -8825772880048692533
+    second: UI_Promuse_Sphere_Home_0
+  - first:
+      213: -1818594622699743000
+    second: UI_Promuse_Sphere_Home_1
+  - first:
+      213: 2863853200507237190
+    second: UI_Promuse_Sphere_Home_2
+  - first:
+      213: 6172910217767918717
+    second: UI_Promuse_Sphere_Home_3
+  - first:
+      213: -7240411716079088123
+    second: UI_Promuse_Sphere_Home_4
+  - first:
+      213: 1180726154830761713
+    second: UI_Promuse_Sphere_Home_5
+  - first:
+      213: -6728196446061959366
+    second: UI_Promuse_Sphere_Home_6
+  - first:
+      213: 6046196661776476735
+    second: UI_Promuse_Sphere_Home_7
+  - first:
+      213: 8659609806883591116
+    second: UI_Promuse_Sphere_Home_8
+  - first:
+      213: 9187162841476572010
+    second: UI_Promuse_Sphere_Home_9
+  - first:
+      213: 2940924925713584885
+    second: UI_Promuse_Sphere_Home_10
+  - first:
+      213: -7500921792916815605
+    second: UI_Promuse_Sphere_Home_11
+  - first:
+      213: -2479123312392529038
+    second: UI_Promuse_Sphere_Home_12
+  - first:
+      213: 8161660968383569223
+    second: UI_Promuse_Sphere_Home_13
+  - first:
+      213: 9117231612260266923
+    second: UI_Promuse_Sphere_Home_14
+  - first:
+      213: 3293684498168381615
+    second: UI_Promuse_Sphere_Home_15
+  - first:
+      213: 1897927546271372677
+    second: UI_Promuse_Sphere_Home_16
+  - first:
+      213: 2798123794779273002
+    second: UI_Promuse_Sphere_Home_17
+  - first:
+      213: -5290070822567607877
+    second: UI_Promuse_Sphere_Home_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 124
+        width: 960
+        height: 742
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bc2eb68935e848580800000000000000
+      internalID: -8825772880048692533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_1
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 856
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8e8db8373dd03c6e0800000000000000
+      internalID: -1818594622699743000
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_2
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 844
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 643791100537eb720800000000000000
+      internalID: 2863853200507237190
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_3
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 849
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7c9f6833259aa550800000000000000
+      internalID: 6172910217767918717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_4
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 848
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 50e8783d7e3e48b90800000000000000
+      internalID: -7240411716079088123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_5
+      rect:
+        serializedVersion: 2
+        x: 592
+        y: 843
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fe43bb9e28c26010800000000000000
+      internalID: 1180726154830761713
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_6
+      rect:
+        serializedVersion: 2
+        x: 328
+        y: 832
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a376e65daf4a0a2a0800000000000000
+      internalID: -6728196446061959366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_7
+      rect:
+        serializedVersion: 2
+        x: 345
+        y: 838
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3ae65b64d768e350800000000000000
+      internalID: 6046196661776476735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_8
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 837
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc319c02d3d1d2870800000000000000
+      internalID: 8659609806883591116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_9
+      rect:
+        serializedVersion: 2
+        x: 626
+        y: 830
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6321ebbdeb5f7f70800000000000000
+      internalID: 9187162841476572010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_10
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 123
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f2104463a340d820800000000000000
+      internalID: 2940924925713584885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_11
+      rect:
+        serializedVersion: 2
+        x: 339
+        y: 117
+        width: 11
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b010535fe5f57e790800000000000000
+      internalID: -7500921792916815605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_12
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 121
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27b147a7b72689dd0800000000000000
+      internalID: -2479123312392529038
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_13
+      rect:
+        serializedVersion: 2
+        x: 356
+        y: 111
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74d5cad886b044170800000000000000
+      internalID: 8161660968383569223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_14
+      rect:
+        serializedVersion: 2
+        x: 587
+        y: 109
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba33cbf98d9e68e70800000000000000
+      internalID: 9117231612260266923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_15
+      rect:
+        serializedVersion: 2
+        x: 604
+        y: 115
+        width: 10
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa08983b99485bd20800000000000000
+      internalID: 3293684498168381615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_16
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 106
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5851fe43c0bc65a10800000000000000
+      internalID: 1897927546271372677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_17
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 94
+        width: 82
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a27f26924cee4d620800000000000000
+      internalID: 2798123794779273002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_Sphere_Home_18
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 94
+        width: 100
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb103386d94e596b0800000000000000
+      internalID: -5290070822567607877
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      UI_Promuse_Sphere_Home_0: -8825772880048692533
+      UI_Promuse_Sphere_Home_1: -1818594622699743000
+      UI_Promuse_Sphere_Home_10: 2940924925713584885
+      UI_Promuse_Sphere_Home_11: -7500921792916815605
+      UI_Promuse_Sphere_Home_12: -2479123312392529038
+      UI_Promuse_Sphere_Home_13: 8161660968383569223
+      UI_Promuse_Sphere_Home_14: 9117231612260266923
+      UI_Promuse_Sphere_Home_15: 3293684498168381615
+      UI_Promuse_Sphere_Home_16: 1897927546271372677
+      UI_Promuse_Sphere_Home_17: 2798123794779273002
+      UI_Promuse_Sphere_Home_18: -5290070822567607877
+      UI_Promuse_Sphere_Home_2: 2863853200507237190
+      UI_Promuse_Sphere_Home_3: 6172910217767918717
+      UI_Promuse_Sphere_Home_4: -7240411716079088123
+      UI_Promuse_Sphere_Home_5: 1180726154830761713
+      UI_Promuse_Sphere_Home_6: -6728196446061959366
+      UI_Promuse_Sphere_Home_7: 6046196661776476735
+      UI_Promuse_Sphere_Home_8: 8659609806883591116
+      UI_Promuse_Sphere_Home_9: 9187162841476572010
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
