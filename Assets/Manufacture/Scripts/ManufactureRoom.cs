@@ -9,9 +9,12 @@ namespace Promuse.Manufacture {
     /// 制造站的房间 / The Manufacture room's floor: the operators chosen for it, in the order chosen from
     /// left to right, in the slots nearest the middle - so two or three stand together in the middle.
     ///
-    /// 没有骨骼的就跳过 / An operator with no battle rig - every one, on a clone without the local art -
-    /// is left out with a warning, once, and the others close up, so the room never shows a gap or
-    /// fails.
+    /// 走来走去 / Each starts in its slot and then wanders the floor (ManufactureChibi, ManufactureWander):
+    /// the slots are where they start, and the order chosen is the order they start in.
+    ///
+    /// 没有骨骼的就跳过 / An operator with neither a base rig nor a battle rig - every one, on a clone
+    /// without the local art - is left out with a warning, once, and the others close up, so the room
+    /// never shows a gap or fails. One with only a battle rig stands in place.
     ///
     /// 一次一句 / One line at a time: when an operator speaks, any other line in the room is taken down,
     /// so bubbles never stack over each other.
@@ -28,6 +31,15 @@ namespace Promuse.Manufacture {
 
         [Tooltip("How tall an operator stands, in canvas pixels: feet to the top of the visible figure.")]
         public float chibiHeight = 230f;
+
+        [Tooltip("How fast an operator walks, in canvas pixels a second.")]
+        public float walkSpeed = 70f;
+
+        [Tooltip("How close an operator's feet may come to a side wall or to anything in Keep Clear, in canvas pixels.")]
+        public float wallMargin = 90f;
+
+        [Tooltip("What stands over the floor - the station cards - and must not hide an operator walking behind it. Inactive ones are ignored.")]
+        public RectTransform[] keepClear = Array.Empty<RectTransform>();
 
         private readonly List<string> requested = new List<string>();
         private static readonly HashSet<string> warned = new HashSet<string>(StringComparer.Ordinal);
@@ -60,13 +72,13 @@ namespace Promuse.Manufacture {
                 linesLoaded = true;
             }
 
-            // 先挑能站的 / Those who can stand first: an operator with no battle rig is left out here.
+            // 先挑能站的 / Those who can stand first: an operator with no rig at all is left out here.
             List<string> standing = new List<string>();
             List<CharMeta> metas = new List<CharMeta>();
             foreach (string id in ids) {
                 CharMeta meta = SafeMeta(id);
-                if (meta == null || meta.GetBattleRig() == null) {
-                    if (warned.Add(id)) Debug.LogWarning($"[ManufactureRoom] {id} has no battle rig on this machine, so it is left out of the room.");
+                if (meta == null || (meta.GetBaseRig() == null && meta.GetBattleRig() == null)) {
+                    if (warned.Add(id)) Debug.LogWarning($"[ManufactureRoom] {id} has no base or battle rig on this machine, so it is left out of the room.");
                     continue;
                 }
 
@@ -81,7 +93,10 @@ namespace Promuse.Manufacture {
                 // 朝向房间中间 / The left half faces right, into the room; the right half faces left.
                 bool faceLeft = X(slot) > 0.5f;
                 IReadOnlyList<string> said = lines != null ? lines.For(standing[i]) : null;
-                slot.Stand(standing[i], metas[i], graphicMaterial, chibiHeight, faceLeft, said);
+                // 地面每次走之前再量 / The floor is measured again before every walk, not here: the station
+                // cards are switched on after the room is drawn, and follow the screen's edges.
+                ManufactureChibi walker = slot;
+                slot.Stand(standing[i], metas[i], graphicMaterial, chibiHeight, faceLeft, said, () => Floor(walker), walkSpeed, wallMargin);
             }
         }
 
@@ -108,7 +123,54 @@ namespace Promuse.Manufacture {
             return used;
         }
 
-        private static float X(ManufactureChibi slot) => ((RectTransform)slot.transform).anchoredPosition.x;
+        private static float X(ManufactureChibi slot) => slot.HomeX;
+
+        /// <summary>
+        /// 能走的地面 / The floor x a slot's operator may walk between: the stretch of its row, inside the
+        /// walls, between the things in <see cref="keepClear"/> that its home is in - each kept
+        /// <see cref="wallMargin"/> away. The station cards sit over the floor's sides and move with the
+        /// screen's edges, so the stretch is measured each time rather than written down. Null - stand in
+        /// place - while the row has no width yet, or when the home itself is under something.
+        /// </summary>
+        public Vector2? Floor(ManufactureChibi slot) {
+            RectTransform row = slot.transform.parent as RectTransform;
+            if (row == null || row.rect.width <= 0f) return null;
+
+            float half = row.rect.width * 0.5f;
+            List<Vector2> blocked = new List<Vector2>();
+            Vector3[] corners = new Vector3[4];
+            foreach (RectTransform over in keepClear) {
+                if (over == null || !over.gameObject.activeInHierarchy) continue;
+
+                over.GetWorldCorners(corners);
+                float a = row.InverseTransformPoint(corners[0]).x;
+                float b = row.InverseTransformPoint(corners[2]).x;
+                blocked.Add(new Vector2(Mathf.Min(a, b), Mathf.Max(a, b)));
+            }
+
+            return Span(slot.HomeX, -half, half, blocked, wallMargin);
+        }
+
+        /// <summary>
+        /// 能走的那一段 / Of the floor from <paramref name="min"/> to <paramref name="max"/>, the free stretch
+        /// that <paramref name="home"/> is in, with the <paramref name="blocked"/> spans taken out and
+        /// <paramref name="margin"/> kept from them and from both ends. Null when home is not free.
+        /// </summary>
+        public static Vector2? Span(float home, float min, float max, IEnumerable<Vector2> blocked, float margin) {
+            float from = min + margin;
+            float to = max - margin;
+
+            foreach (Vector2 span in blocked) {
+                float left = span.x - margin;
+                float right = span.y + margin;
+                if (home >= left && home <= right) return null;
+
+                if (right <= home) from = Mathf.Max(from, right);
+                else to = Mathf.Min(to, left);
+            }
+
+            return from < to && home >= from && home <= to ? new Vector2(from, to) : (Vector2?)null;
+        }
 
         /// <summary>Empties every slot.</summary>
         public void Clear() {

@@ -7626,6 +7626,11 @@ MonoBehaviour:
   - {fileID: 7901476470010922284}
   graphicMaterial: {fileID: 2100000, guid: b66cf7a186d13054989b33a5c90044e4, type: 2}
   chibiHeight: 230
+  walkSpeed: 70
+  wallMargin: 90
+  keepClear:
+  - {fileID: 8000857572993251978}
+  - {fileID: 7077360528411352078}
 --- !u!1 &6238559523409222134
 GameObject:
   m_ObjectHideFlags: 0

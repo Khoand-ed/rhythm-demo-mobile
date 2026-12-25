@@ -427,6 +427,13 @@ public static class ManufactureUISetup
 
         // 没绑才绑 / Bound only where nothing is: slots reordered or dropped by hand stay that way.
         if (floor.slots == null || floor.slots.Length == 0) floor.slots = chibis.ToArray();
+
+        // 走路绕开卡片 / The station cards stand over the floor's sides: the operators walk between them.
+        if ((floor.keepClear == null || floor.keepClear.Length == 0) && ui.lmdCard != null && ui.expCard != null)
+        {
+            floor.keepClear = new[] { (RectTransform)ui.lmdCard.transform, (RectTransform)ui.expCard.transform };
+            added.Add("the room's walk kept clear of the station cards");
+        }
     }
 
     /// <summary>A slot's tap area, the figure the operator stands in and the bubble over it, each only if missing.</summary>
