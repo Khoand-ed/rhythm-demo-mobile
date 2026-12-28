@@ -21,6 +21,7 @@ public static class PersonaUIThemeSetup
 
     // Promuse Signature Palette B: Gallery Cotton White + Deep Ultramarine Cobalt + Jet Obsidian + Vermilion Crimson
     private static readonly Color Ink = Hex("#060C22");
+    private static readonly Color FooterGrey = Hex("#76809A");
     private static readonly Color PureWhite = Hex("#FFFFFF");
     private static readonly Color CottonWhite = Hex("#F5F5F0");
     private static readonly Color MutedWhite = new Color(1f, 1f, 1f, 0.56f);
@@ -302,6 +303,7 @@ public static class PersonaUIThemeSetup
                 {
                     UnityEngine.UI.Image badgePlate = FindOrCreateDecorImage(topBar, "PersonaServerBadgeBg");
                     badgePlate.transform.SetSiblingIndex(0);
+                    ui.serverBadgePlate = badgePlate.gameObject;
                     RectTransform bpr = badgePlate.rectTransform;
                     bpr.anchorMin = bpr.anchorMax = new Vector2(1f, 1f);
                     bpr.pivot = new Vector2(1f, 1f);
@@ -349,7 +351,8 @@ public static class PersonaUIThemeSetup
                     mark.text = "PROMUSE STUDIO";
                     ui.versionMark = mark;
                     mark.rectTransform.localScale = Vector3.one;
-                    StyleText(mark, condensedB, 17, FontStyle.Normal, new Color(Ink.r, Ink.g, Ink.b, 0.68f), TextAnchor.MiddleLeft);
+                    // Read on the light title and on the dark forms alike: the bar stays up over both.
+                    StyleText(mark, condensedB, 17, FontStyle.Normal, FooterGrey, TextAnchor.MiddleLeft);
                     RemoveEffects(mark.gameObject);
                 }
             }

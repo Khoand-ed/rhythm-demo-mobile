@@ -40,6 +40,15 @@ public class LoginThemeTests
     }
 
     [Test]
+    public void ServerBadgePlate_IsLinked_SoProductionHidesItWithItsText()
+    {
+        LoginUI ui = Login();
+        Transform plate = ui.serverBadge.transform.parent.Find("PersonaServerBadgeBg");
+        Assert.IsNotNull(plate, "the badge's plate");
+        Assert.AreSame(plate.gameObject, ui.serverBadgePlate, "LoginUI.serverBadgePlate - run Arknights/UI Theme/Reset Promuse Theme To Default");
+    }
+
+    [Test]
     public void SignInField_AsksForAUsername()
     {
         Text placeholder = Login().login_userName.placeholder as Text;

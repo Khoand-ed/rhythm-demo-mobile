@@ -734,7 +734,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
-  m_Color: {r: 0.023529412, g: 0.047058824, b: 0.13333334, a: 0.68}
+  m_Color: {r: 0.4627451, g: 0.5019608, b: 0.6039216, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -13493,6 +13493,7 @@ MonoBehaviour:
   name_hint: {fileID: 8018348942220936730}
   name_confirm: {fileID: 7596910030699601519}
   serverBadge: {fileID: 7426498655555438812}
+  serverBadgePlate: {fileID: 7828794112129471288}
   versionMark: {fileID: 1137956413712850879}
 --- !u!114 &869125311780337400
 MonoBehaviour:
