@@ -115,8 +115,10 @@ namespace UI {
         private bool parallaxCaptured;
         private Vector2 pointerCurrent;
         private float elapsed;
+        private UIBase screen;
 
         private void Awake() {
+            screen = GetComponent<UIBase>();
             CaptureBases();
         }
 
@@ -213,7 +215,17 @@ namespace UI {
             }
         }
 
+        // 被盖住就停 / Under another screen nothing here can be seen, yet every change would still make the
+        // one canvas all screens share batch again. The motion holds and carries on from where it was.
+        private bool Covered() {
+            if (screen == null) return false;
+            UIBase top = UIManager.Inst().Top();
+            return top != null && top != screen;
+        }
+
         private void Update() {
+            if (Covered()) return;
+
             float dt = Time.unscaledDeltaTime;
             if (dt > 0.1f) dt = 0.016f;
             elapsed += dt;
