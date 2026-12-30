@@ -53,6 +53,14 @@ namespace Tools {
 
             return found;
         }
+
+        /// <summary>Whether <see cref="Load{T}"/> would find an asset by that name, of whatever type.</summary>
+        public static bool Contains(string bundle, string name) {
+            if (!Enabled || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return false;
+
+            bundle = ContentNames.Normalize(bundle).TrimEnd('/');
+            return AssetDatabase.GetAssetPathsFromAssetBundleAndAssetName(bundle, name).Length > 0;
+        }
     }
 }
 #endif

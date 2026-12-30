@@ -39,6 +39,14 @@ public class BundleSimulationTests
     public void AnAssetOfAnotherTypeIsNotHandedOver() =>
         Assert.That(BundleSimulation.Load<AudioClip>("songs/library", "BeatmapLibrary"), Is.Null);
 
+    // 花体力之前就问这个 / What the operator screen asks before a run is paid for.
+    [TestCase("songs/library", "BeatmapLibrary", ExpectedResult = true)]
+    [TestCase("songs/library", "NoSuchAsset", ExpectedResult = false)]
+    [TestCase("songs/no_such_song/audio", "main", ExpectedResult = false)]
+    [TestCase("", "main", ExpectedResult = false)]
+    [TestCase(null, null, ExpectedResult = false)]
+    public bool InBundleAnswersWithoutLoading(string bundle, string name) => BundleSimulation.Contains(bundle, name);
+
     [Test]
     public void SwitchedOffItFindsNothing()
     {

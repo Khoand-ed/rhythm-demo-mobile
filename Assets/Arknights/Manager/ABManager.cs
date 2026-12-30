@@ -197,6 +197,22 @@ namespace Manager {
         }
 
         /// <summary>
+        /// 包里有没有 / Whether that bundle is on the device and holds that asset. Opens the bundle to look
+        /// and closes it again, unless it was open already; nothing in it is loaded.
+        /// </summary>
+        public bool Contains(string abName, string assetName) {
+            if (string.IsNullOrWhiteSpace(abName) || string.IsNullOrEmpty(assetName)) return false;
+
+            bool wasOpen = loadedDic.ContainsKey(ContentNames.Normalize(abName).TrimEnd('/'));
+            AssetBundle ab = LoadAssetBundle(abName);
+            if (ab == null) return false;
+
+            bool found = ab.Contains(assetName);
+            if (!wasOpen) UnloadAssetBundle(abName);
+            return found;
+        }
+
+        /// <summary>
         /// 卸载全部的AB包
         /// </summary>
         /// <param name="unloadAllObjects"></param>

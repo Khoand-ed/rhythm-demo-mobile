@@ -32,6 +32,17 @@ namespace Tools {
         }
 
         /// <summary>
+        /// 先问有没有 / Whether a bundle on this device holds that asset, without loading it or logging a
+        /// miss. For asking before something is paid for; Resources is not looked in.
+        /// </summary>
+        public static bool InBundle(string path, string name) {
+#if UNITY_EDITOR
+            if (BundleSimulation.Contains(path, name)) return true;
+#endif
+            return ABManager.Inst().Contains(path, name);
+        }
+
+        /// <summary>
         /// Resources 的路径只认正斜杠 / Resources paths must use forward slashes.
         /// Path.Combine would emit a backslash on Windows ("Prefab/UI\Camera"), which
         /// Resources.Load never resolves - that silently disabled the whole fallback.
