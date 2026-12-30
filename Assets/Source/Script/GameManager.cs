@@ -412,7 +412,12 @@ void Update()
     // different chart asset rather than a scene edit.
     private void ApplyChartToConductor()
     {
-        if (Conductor.instance == null || noteSpawner == null || noteSpawner.chart == null) return;
+        if (Conductor.instance == null || noteSpawner == null || noteSpawner.chart == null)
+        {
+            // Start has already logged what is missing. Leaving beats a READY that never comes.
+            StartCoroutine(LeaveUnplayed("THIS SONG IS MISSING"));
+            return;
+        }
 
         SongChart chart = noteSpawner.chart;
         Conductor.instance.songOffset = chart.offset;
@@ -442,7 +447,7 @@ void Update()
     // hears of that a frame later, and a song begun in that frame would run in silence.
     private bool audioOnSource;
 
-    /// <summary>The song's audio will not come. This scene says so and leaves by itself.</summary>
+    /// <summary>There is no song to play, or its audio will not come. This scene says so and leaves by itself.</summary>
     public bool AudioFailed { get; private set; }
 
     private IEnumerator LoadSongAudio(SongChart chart)
@@ -458,12 +463,17 @@ void Update()
         }
 
         Debug.LogError($"[GameManager] {chart.name} cannot be played - {songAudio.Error}.", chart);
+        yield return LeaveUnplayed("THIS SONG'S AUDIO IS MISSING");
+    }
+
+    // 说清楚再走 / Said where it can be read, then back to where the song was picked. The run is closed
+    // on the way out, as it is when a player quits.
+    private IEnumerator LeaveUnplayed(string why)
+    {
         AudioFailed = true;
 
-        // 说清楚再走 / Said where it can be read, then back to where the song was picked. The run is closed
-        // on the way out, as it is when a player quits.
         yield return new WaitWhile(() => UI.LoadingScreen.IsVisible);
-        ShowNotice("THIS SONG'S AUDIO IS MISSING", 0f);
+        ShowNotice(why, 0f);
         yield return new WaitForSecondsRealtime(3f);
 
         ReturnToSongSelect();
