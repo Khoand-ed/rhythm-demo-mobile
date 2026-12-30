@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Data.Char;
+using Manager;
 using Settings;
 using Tools;
 using UnityEngine;
@@ -179,6 +180,10 @@ public class GameManager : MonoBehaviour, IRunJudgeListener
     // 判定 / The judge for the chart being played, built once the chart is known. Null on the legacy
     // path and when the scene is missing its spawner, chart or tuning.
     private RunJudge runJudge;
+
+    // 这首歌的音频 / The song's audio, out of its own bundle for as long as this scene is up. Null on the
+    // legacy path, and with no chart or Conductor to play it.
+    private BundleAudio songAudio;
 
     // The song time of the frame being judged, for the views the listener moves.
     private float stepTime;
@@ -413,14 +418,52 @@ void Update()
         GameSettings.LoadGame();
         Conductor.instance.latencyOffset = GameSettings.AUDIO_OFFSET_MS / 1000f;
 
-        if (chart.clip != null && Conductor.instance.theMusic != null)
+        // 不许放别的歌 / Whatever the scene's AudioSource holds is taken off first. A song whose audio
+        // was missing used to play that instead: another song, under these notes, in a run that counts.
+        if (Conductor.instance.theMusic != null) Conductor.instance.theMusic.clip = null;
+
+        StartCoroutine(LoadSongAudio(chart));
+    }
+
+    /// <summary>The song can be started: its audio is decoded and on the AudioSource.</summary>
+    public bool AudioReady
+    {
+        get { return useLegacyNoteHolders || (songAudio != null && songAudio.State == BundleAudio.LoadState.Ready); }
+    }
+
+    /// <summary>The song's audio will not come. This scene says so and leaves by itself.</summary>
+    public bool AudioFailed { get; private set; }
+
+    private IEnumerator LoadSongAudio(SongChart chart)
+    {
+        songAudio = new BundleAudio(chart.audioBundle, chart.audioAsset);
+        yield return songAudio.Load();
+
+        if (songAudio.State == BundleAudio.LoadState.Ready)
         {
-            Conductor.instance.theMusic.clip = chart.clip;
+            if (Conductor.instance.theMusic != null) Conductor.instance.theMusic.clip = songAudio.Clip;
+            yield break;
         }
-        else if (chart.clip == null)
-        {
-            Debug.LogWarning($"{chart.name} has no gameplay clip; falling back to whatever the scene's AudioSource holds.", chart);
-        }
+
+        Debug.LogError($"[GameManager] {chart.name} cannot be played - {songAudio.Error}.", chart);
+        AudioFailed = true;
+
+        // 说清楚再走 / Said where it can be read, then back to where the song was picked. The run is closed
+        // on the way out, as it is when a player quits.
+        yield return new WaitWhile(() => UI.LoadingScreen.IsVisible);
+        ShowNotice("THIS SONG'S AUDIO IS MISSING", 0f);
+        yield return new WaitForSecondsRealtime(3f);
+
+        ReturnToSongSelect();
+    }
+
+    private void OnDestroy()
+    {
+        if (songAudio == null) return;
+
+        // 先摘下来 / Off the AudioSource before the clip goes with its bundle.
+        if (theMusic != null && theMusic.clip == songAudio.Clip) theMusic.clip = null;
+        songAudio.Release();
     }
 
     // The Conductor schedules playback a moment ahead, so theMusic.isPlaying is
@@ -759,7 +802,8 @@ void Update()
     }
 
     /// <summary>
-    /// Starts the song. Safe to call twice - the second call does nothing.
+    /// Starts the song. Safe to call twice - the second call does nothing - and before the song's
+    /// audio is ready, which does nothing either: started then, the notes would run without it.
     ///
     /// Split out of Update so the READY/GO intro can decide the moment instead of
     /// the first tap. PauseMenu calls this at the end of its sequence; with no
@@ -767,7 +811,7 @@ void Update()
     /// </summary>
     public void BeginSong()
     {
-        if (startPlaying) return;
+        if (startPlaying || !AudioReady) return;
 
         startPlaying = true;
 

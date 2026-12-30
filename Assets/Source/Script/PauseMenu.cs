@@ -126,6 +126,20 @@ public class PauseMenu : MonoBehaviour
         // measure the scene's fallback chart instead of the one the player picked.
         yield return null;
 
+        // 等歌解码完 / Then for the song's audio, before the run-up is measured and long before anything
+        // is scheduled. Waited for later, the notes would be on their way to a song that is not there.
+        while (!game.AudioReady)
+        {
+            // GameManager says what is wrong and leaves the scene.
+            if (game.AudioFailed)
+            {
+                intro = null;
+                yield break;
+            }
+
+            yield return null;
+        }
+
         float runUp = RunUpSeconds(game);
         float visible = Mathf.Max(MinimumReadable, introSeconds - runUp);
 
