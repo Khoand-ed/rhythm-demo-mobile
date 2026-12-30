@@ -219,10 +219,9 @@ public class BeatmapStudioWindow : EditorWindow
             // The output folder need not hold the song - the clip can come from
             // anywhere in the project - so fall back to the clip the chart was
             // generated from rather than leaving the stage silent.
-            if (lastChart.clip == null)
+            if (ChartAudio.ClipOf(lastChart) == null)
             {
-                lastChart.clip = settings.clip;
-                EditorUtility.SetDirty(lastChart);
+                ChartAudio.Set(lastChart, settings.clip, null);
                 AssetDatabase.SaveAssets();
             }
 

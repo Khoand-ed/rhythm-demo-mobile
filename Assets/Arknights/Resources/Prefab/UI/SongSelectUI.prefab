@@ -6025,7 +6025,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SongSelectUI
   debug: 0
-  library: {fileID: 11400000, guid: a5b85b76e1a94ba41a5d197b668e9ab8, type: 2}
   nodeSpacing: 280
   nodeStagger: 80
 --- !u!1 &7549721406908676851

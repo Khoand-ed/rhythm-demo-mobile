@@ -68,12 +68,6 @@ public class ChartExtractor
         chart.noteSpeed = speed;
         chart.SortNotes();
 
-        GameManager gameManager = Object.FindAnyObjectByType<GameManager>();
-        if (gameManager != null && gameManager.theMusic != null)
-        {
-            chart.clip = gameManager.theMusic.clip;
-        }
-
         if (isNew)
         {
             System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ChartPath));

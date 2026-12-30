@@ -184,7 +184,8 @@ public class BeatmapTimelineWindow : EditorWindow
         if (string.IsNullOrEmpty(path)) return null;
 
         SongChart chart = AssetDatabase.LoadAssetAtPath<SongChart>(System.IO.Path.ChangeExtension(path, ".asset"));
-        if (chart != null && chart.clip != null) return chart.clip;
+        AudioClip named = ChartAudio.ClipOf(chart);
+        if (named != null) return named;
 
         string folder = System.IO.Path.GetDirectoryName(path).Replace('\\', '/');
         string[] guids = AssetDatabase.FindAssets("t:AudioClip", new[] { folder });
@@ -970,10 +971,9 @@ public class BeatmapTimelineWindow : EditorWindow
         SongChart chart = BeatmapImporter.ImportFile(jsonPath);
         if (chart == null) return;
 
-        if (chart.clip == null && clip != null)
+        if (clip != null && ChartAudio.ClipOf(chart) == null)
         {
-            chart.clip = clip;
-            EditorUtility.SetDirty(chart);
+            ChartAudio.Set(chart, clip, null);
             AssetDatabase.SaveAssets();
         }
 

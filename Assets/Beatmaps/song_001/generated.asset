@@ -18,8 +18,6 @@ MonoBehaviour:
   author: hung
   sourceHash: a118c790fe06fc751bd8f543079c54228ca0650a801f5d593c08e0177190568e
   cover: {fileID: 0}
-  demoClip: {fileID: 0}
-  clip: {fileID: 8300000, guid: e3903f052f6e1c84385cd598b244e788, type: 3}
   audioBundle: songs/song_001/audio
   audioAsset: GamesPlusJames - Rhythm Tutorial
   demoAsset: 

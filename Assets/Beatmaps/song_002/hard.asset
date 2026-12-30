@@ -18,8 +18,6 @@ MonoBehaviour:
   author: HungDepZai
   sourceHash: ba3ff770ed1a32c11d5232977a90175502e26c7322a3604a730808b462332dd6
   cover: {fileID: 0}
-  demoClip: {fileID: 0}
-  clip: {fileID: 8300000, guid: 03e906264cfdb7640822725ec104bad9, type: 3}
   audioBundle: songs/song_002/audio
   audioAsset: main
   demoAsset: 

@@ -32,9 +32,6 @@ public class CampaignUI : UIBase
     private static readonly Color Uncommon = new Color(0.35f, 0.65f, 0.95f, 1f);
     private static readonly Color Rare = new Color(0.98f, 0.78f, 0.25f, 1f);
 
-    [Header("数据 / The charts the stages play")]
-    public BeatmapLibrary library;
-
     [Header("顶栏 / Top bar")]
     public Button backButton;
     public Button songListButton;
@@ -301,13 +298,5 @@ public class CampaignUI : UIBase
         }
     }
 
-    private SongChart Chart(string stageId)
-    {
-        if (library == null) return null;
-        foreach (SongChart chart in library.charts)
-        {
-            if (chart != null && chart.stageId == stageId) return chart;
-        }
-        return null;
-    }
+    private static SongChart Chart(string stageId) => SongLibrary.Chart(stageId);
 }

@@ -25,7 +25,6 @@ using UnityEngine.UI;
 public static class EventUISetup
 {
     private const string UiPrefabDir = "Assets/Arknights/Resources/Prefab/UI";
-    private const string LibraryPath = "Assets/Beatmaps/BeatmapLibrary.asset";
 
     private static readonly Color Ink = new Color(0.05f, 0.06f, 0.08f, 1f);
     private static readonly Color PanelInk = new Color(0.08f, 0.09f, 0.11f, 1f);
@@ -252,9 +251,6 @@ public static class EventUISetup
         GameObject root = NewRoot(EventUI.UIName, typeof(EventUI));
         EventUI ui = root.GetComponent<EventUI>();
         RectTransform rect = (RectTransform)root.transform;
-
-        ui.library = AssetDatabase.LoadAssetAtPath<BeatmapLibrary>(LibraryPath);
-        if (ui.library == null) Debug.LogWarning($"[EventUISetup] No BeatmapLibrary at {LibraryPath}; the stages tab will list charts as missing.");
 
         Stretch((RectTransform)NewImage("Backdrop", rect, Ink, true).transform);
         UnityEngine.UI.Image band = NewImage("Band", rect, new Color(Accent.r, Accent.g, Accent.b, 0.06f), false);

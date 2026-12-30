@@ -17,7 +17,6 @@ public static class CampaignUISetup
 {
     private const string UiPrefabDir = "Assets/Arknights/Resources/Prefab/UI";
     private const string PrefabPath = UiPrefabDir + "/" + CampaignUI.UIName + ".prefab";
-    private const string LibraryPath = "Assets/Beatmaps/BeatmapLibrary.asset";
 
     private static readonly Color Ink = new Color(0.05f, 0.06f, 0.08f, 1f);
     private static readonly Color PanelInk = new Color(0.08f, 0.09f, 0.11f, 1f);
@@ -69,9 +68,6 @@ public static class CampaignUISetup
         CampaignUI ui = root.GetComponent<CampaignUI>();
         RectTransform rect = (RectTransform)root.transform;
         Stretch(rect);
-
-        ui.library = AssetDatabase.LoadAssetAtPath<BeatmapLibrary>(LibraryPath);
-        if (ui.library == null) Debug.LogWarning($"[CampaignUISetup] No BeatmapLibrary at {LibraryPath}; stages will list their charts as missing.");
 
         Stretch(NewImage("Backdrop", rect, Ink, true).rectTransform);
         UnityEngine.UI.Image band = NewImage("Band", rect, new Color(Gold.r, Gold.g, Gold.b, 0.025f), false);

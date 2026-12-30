@@ -43,7 +43,7 @@ public class BeatmapImporter
             // called main would have its charts' audio wiped on every import.
             if (main == null) main = LoadOnlyClip(songFolder);
 
-            if (main == null) Debug.LogWarning($"{songFolder}: no main audio found (expected main.mp3); charts keep whatever clip they already had.");
+            if (main == null) Debug.LogWarning($"{songFolder}: no main audio found (expected main.mp3); charts keep whatever audio they already had.");
             if (demo == null) Debug.LogWarning($"{songFolder}: no demo audio found (expected demo.mp3).");
             if (cover == null) Debug.LogWarning($"{songFolder}: no cover found (expected cover.png).");
 
@@ -184,22 +184,18 @@ public class BeatmapImporter
         chart.offset = json.offset;
         chart.noteSpeed = speed;
         chart.notes = notes;
-        // A chart whose audio lives outside its folder (Beatmap Studio can
-        // generate from any clip) keeps the clip it already has, rather than
-        // being silenced by a re-import.
-        if (main != null) chart.clip = main;
-        chart.demoClip = demo;
         chart.cover = cover;
         chart.sourceHash = ContentHash.OfText(System.IO.File.ReadAllBytes(jsonPath));
 
         if (isNew) AssetDatabase.CreateAsset(chart, assetPath);
         EditorUtility.SetDirty(chart);
 
-        AssignBundle(chart, LibraryBundle);
-        AssignSongBundle(chart.clip, json.songId, "audio", jsonPath);
-        AssignSongBundle(chart.demoClip, json.songId, "audio", jsonPath);
-        AssignSongBundle(chart.cover, json.songId, "cover", jsonPath);
-        NameAudio(chart, jsonPath);
+        // A chart whose audio lives outside its folder (Beatmap Studio can
+        // generate from any clip) keeps the audio it already has, rather than
+        // being silenced by a re-import: main is null then.
+        ChartAudio.Set(chart, main, demo);
+        if (cover != null) ChartAudio.AssignSongBundle(cover, json.songId, "cover");
+        ChartAudio.Assign(chart, LibraryBundle);
 
         Debug.Log(Summarise(assetPath, json, notes, baseSpeed, speed, minGap, noteWidth), chart);
         return chart;
@@ -399,67 +395,7 @@ public class BeatmapImporter
 
         if (isNew) AssetDatabase.CreateAsset(library, LibraryPath);
         EditorUtility.SetDirty(library);
-        AssignBundle(library, LibraryBundle);
-    }
-
-    // 从文件上读回 / The names are read back off the clips rather than composed again: a clip shared with
-    // another song sits in that song's bundle, and the chart must ask for it there.
-    private static void NameAudio(SongChart chart, string jsonPath)
-    {
-        chart.audioBundle = BundleOf(chart.clip);
-        chart.audioAsset = chart.clip != null ? chart.clip.name : "";
-        chart.demoAsset = chart.demoClip != null ? chart.demoClip.name : "";
-
-        if (chart.demoClip != null && BundleOf(chart.demoClip) != chart.audioBundle)
-        {
-            Debug.LogWarning($"{jsonPath}: the demo is not in the same bundle as the song, so it is left out.");
-            chart.demoAsset = "";
-        }
-
-        EditorUtility.SetDirty(chart);
-    }
-
-    private static string BundleOf(Object asset)
-    {
-        if (asset == null) return "";
-
-        AssetImporter importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(asset));
-        return importer != null ? importer.assetBundleName : "";
-    }
-
-    // songs/<songId>/<part>. A name the content manifest would refuse is refused here, while the song is
-    // being added, rather than when a release is built.
-    private static void AssignSongBundle(Object asset, string songId, string part, string jsonPath)
-    {
-        if (asset == null) return;
-
-        string bundle = ContentNames.Normalize($"songs/{songId}/{part}");
-        if (!ContentNames.IsValid(bundle))
-        {
-            Debug.LogError($"{jsonPath}: songId \"{songId}\" cannot name a bundle. Use only letters, digits, " +
-                           "'_', '-' and '.'.");
-            return;
-        }
-
-        // 两首歌共用一个文件 / A clip another song already claimed keeps that bundle: an asset is in one
-        // bundle only, and moving it would take it from the other song.
-        string current = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(asset))?.assetBundleName;
-        if (!string.IsNullOrEmpty(current) && current != bundle)
-        {
-            Debug.LogWarning($"{jsonPath}: {AssetDatabase.GetAssetPath(asset)} stays in bundle '{current}'.");
-            return;
-        }
-
-        AssignBundle(asset, bundle);
-    }
-
-    private static void AssignBundle(Object asset, string bundle)
-    {
-        AssetImporter importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(asset));
-        if (importer == null || importer.assetBundleName == bundle) return;
-
-        importer.assetBundleName = bundle;
-        importer.SaveAndReimport();
+        ChartAudio.Assign(library, LibraryBundle);
     }
 
     private static string Summarise(string assetPath, BeatmapJson json, List<NoteData> notes,

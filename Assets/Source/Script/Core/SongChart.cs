@@ -20,13 +20,7 @@ public class SongChart : ScriptableObject
     [Header("Presentation")]
     public Sprite cover;
 
-    [Tooltip("Short preview clip for the song select screen.")]
-    public AudioClip demoClip;
-
     [Header("Audio")]
-    [Tooltip("The gameplay track. Applied to the Conductor's AudioSource at start.")]
-    public AudioClip clip;
-
     // 名字, 不是引用 / Names, not references: a chart that referenced its clip would pull the audio of
     // every song into memory with the song list, and into the APK with any scene that names a chart.
     [Tooltip("The bundle the audio is in, e.g. songs/song_002/audio. Written by the importer.")]
