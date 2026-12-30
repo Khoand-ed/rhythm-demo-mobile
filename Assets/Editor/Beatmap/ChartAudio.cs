@@ -64,9 +64,16 @@ public static class ChartAudio
         AssetImporter importer = AssetImporter.GetAtPath(path);
         if (importer == null) return null;
 
-        if (!string.IsNullOrEmpty(importer.assetBundleName)) return importer.assetBundleName;
-
         string bundle = ContentNames.Normalize($"songs/{songId}/{part}");
+        string current = importer.assetBundleName;
+
+        if (current == bundle) return current;
+
+        // 复制的文件夹 / A song folder duplicated in Unity copies the bundle name with it. Two clips called
+        // "main" in one bundle cannot be told apart, so that one is not shared but moved to its own song.
+        if (!string.IsNullOrEmpty(current) &&
+            AssetDatabase.GetAssetPathsFromAssetBundleAndAssetName(current, asset.name).Length <= 1) return current;
+
         if (!ContentNames.IsValid(bundle))
         {
             Debug.LogError($"[ChartAudio] {path}: songId \"{songId}\" cannot name a bundle. Use only letters, " +
@@ -82,6 +89,10 @@ public static class ChartAudio
     {
         AssetImporter importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(asset));
         if (importer == null || importer.assetBundleName == bundle) return;
+
+        // 先存盘 / Written out first: the reimport reads a chart or the library back from its file, and
+        // whatever the import has just put in it would be gone.
+        AssetDatabase.SaveAssetIfDirty(asset);
 
         importer.assetBundleName = bundle;
         importer.SaveAndReimport();
