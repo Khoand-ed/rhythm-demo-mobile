@@ -73,6 +73,10 @@ public class GameManager : MonoBehaviour, IRunJudgeListener
 
     public NoteSpawner noteSpawner;
 
+    [Tooltip("The stage played when this scene is opened by itself in the Editor. A name, looked up in the " +
+             "song library, so the scene holds no song.")]
+    public string fallbackStageId = "stage_001";
+
     // Runs the old NoteHolder/BeatScroller path instead of the spawner, so the
     // two can be compared side by side. Removed once the new path is signed off.
     public bool useLegacyNoteHolders = false;
@@ -299,13 +303,16 @@ public class GameManager : MonoBehaviour, IRunJudgeListener
         }
         else
         {
-            // The song select screen leaves its pick here. Taking it before the
-            // checks below means the scene's own chart is only a fallback, so
-            // opening this scene directly in the Editor still plays something.
+            // The song select screen leaves its pick here. Without one, the scene
+            // was opened directly in the Editor, and still plays something.
             if (SongSession.HasChart && noteSpawner != null)
             {
                 noteSpawner.chart = SongSession.Chart;
                 SongSession.Clear();
+            }
+            else if (noteSpawner != null)
+            {
+                noteSpawner.chart = SongLibrary.Chart(fallbackStageId);
             }
 
             if (Conductor.instance == null || noteSpawner == null || noteSpawner.chart == null)

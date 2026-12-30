@@ -8,7 +8,9 @@ using UnityEngine;
 // every note, in a fixed order the server can replay, and GameManager marks the view it names.
 public class NoteSpawner : MonoBehaviour
 {
-    public SongChart chart;
+    // 不存进场景 / The song being played, handed over by GameManager. Not serialized: a chart saved into
+    // the scene would be built into the APK beside the one in its bundle.
+    [System.NonSerialized] public SongChart chart;
 
     [Tooltip("Tap notes, and the fallback for any type whose own pool is unassigned.")]
     public NotePool pool;
