@@ -99,6 +99,7 @@
     <button id="tabCampaign" type="button">Campaign</button>
     <button id="tabSignatures" type="button">Signatures</button>
     <button id="tabRuns" type="button">Runs</button>
+    <button id="tabContent" type="button">Content</button>
   </nav>
 
   <!-- Sign in with an administrator account. The page holds the access token for this tab only. -->
@@ -383,6 +384,29 @@
     <div id="runList"></div>
     <div id="runStatus" class="status"></div>
   </section>
+
+  <!-- 下载内容 / The releases devices download: which is live for which build of the game. -->
+  <section id="content" class="panel" hidden>
+    <div class="top"><h2>Content releases</h2><button id="conReload" class="ghost" type="button">Reload</button></div>
+    <div class="muted small">Songs, charts and music a device downloads. A release fits one build of the game - its code - and
+      each build has its own live release. Seal checks a release against this server's charts and operators; Activate makes it
+      live for its build. To go back, activate the older one again.</div>
+    <div id="conWarnings"></div>
+    <div class="row" style="margin-top:10px"><label for="conNote">Note (why)</label><input id="conNote" type="text" maxlength="200" placeholder="Kept in the history with the next Activate"></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Built</th><th>Release</th><th>Code</th><th>Size</th><th>State</th><th>By</th><th></th></tr></thead>
+      <tbody id="conRows"></tbody>
+    </table></div>
+    <div id="conStatus" class="status"></div>
+
+    <div class="module">
+      <div class="top"><h3>History</h3></div>
+      <div class="scroll"><table>
+        <thead><tr><th>Version</th><th>When</th><th>Release</th><th>Code</th><th>By</th><th>Note</th></tr></thead>
+        <tbody id="conHistory"></tbody>
+      </table></div>
+    </div>
+  </section>
 </main>
 
 <script>
@@ -441,7 +465,7 @@
   function signOut(message) {
     sessionStorage.removeItem(TOKEN);
     $('login').hidden = false;
-    for (const id of ['editor', 'history', 'signOut', 'nav', 'events', 'eventEditor', 'stories', 'mail', 'notices', 'noticeEditor', 'signin', 'campaign', 'signatures', 'runs']) $(id).hidden = true;
+    for (const id of ['editor', 'history', 'signOut', 'nav', 'events', 'eventEditor', 'stories', 'mail', 'notices', 'noticeEditor', 'signin', 'campaign', 'signatures', 'runs', 'content']) $(id).hidden = true;
     if (message) show($('loginStatus'), message, false);
   }
 
@@ -498,6 +522,8 @@
     $('tabCampaign').className = which === 'campaign' ? 'on' : '';
     $('tabSignatures').className = which === 'signatures' ? 'on' : '';
     $('tabRuns').className = which === 'runs' ? 'on' : '';
+    $('tabContent').className = which === 'content' ? 'on' : '';
+    $('content').hidden = which !== 'content';
     $('campaign').hidden = which !== 'campaign';
     $('signatures').hidden = which !== 'signatures';
     $('runs').hidden = which !== 'runs';
@@ -516,6 +542,7 @@
     else if (which === 'campaign') await loadCampaign();
     else if (which === 'signatures') { await loadReports(); await loadSignatures(); await loadModerationHistory(); }
     else if (which === 'runs') await loadRuns();
+    else if (which === 'content') await loadContent();
     else await loadSignIn();
   }
 
@@ -1932,6 +1959,83 @@
   $('save').onclick = save;
   $('reload').onclick = load;
   $('mEndsClear').onclick = () => { $('mEnds').value = ''; };
+  // ------------------------------------------------------------------ content
+
+  let contentVersion = 0; // the newest activation, for If-Match
+
+  // A hash is told apart by its start; the whole of it is in the tooltip.
+  function hashCell(tr, hash) {
+    textCell(tr, hash.slice(0, 12), 'small').title = hash;
+  }
+
+  async function loadContent() {
+    const result = await api('GET', '/v1/admin/content');
+    if (!result.ok) return show($('conStatus'), problemText(result), false);
+
+    contentVersion = result.data.version;
+    const byId = new Map(result.data.releases.map(r => [r.releaseId, r]));
+
+    const warnings = $('conWarnings');
+    warnings.replaceChildren();
+    for (const w of result.data.warnings) {
+      const release = byId.get(w.releaseId);
+      const box = div('status err', 'Live release ' + (release ? release.manifestSha256.slice(0, 12) : w.releaseId) +
+        ' does not match this server, so its players\' runs are refused: ' + w.problems.join(' '));
+      warnings.appendChild(box);
+    }
+
+    const rows = $('conRows');
+    rows.replaceChildren();
+    if (!result.data.releases.length) {
+      const tr = document.createElement('tr');
+      textCell(tr, 'No release has been uploaded yet.', 'muted').colSpan = 7;
+      rows.appendChild(tr);
+    }
+
+    for (const r of result.data.releases) {
+      const tr = document.createElement('tr');
+      textCell(tr, new Date(r.builtAt).toLocaleString(), 'small');
+      hashCell(tr, r.manifestSha256);
+      hashCell(tr, r.codeHash);
+      textCell(tr, (r.totalBytes / 1048576).toFixed(1) + ' MB, ' + r.files + ' files, ' + r.charts + ' charts', 'small');
+      textCell(tr, r.liveVersion !== null ? 'live (v' + r.liveVersion + ')' : r.sealedAt ? 'sealed' : 'draft');
+      textCell(tr, r.createdBy || '-', 'small');
+      const actions = cell(tr);
+      if (!r.sealedAt) actions.appendChild(button('Seal', () => sealRelease(r)));
+      else if (r.liveVersion === null) actions.appendChild(button('Activate', () => activateRelease(r)));
+      rows.appendChild(tr);
+    }
+
+    const history = $('conHistory');
+    history.replaceChildren();
+    for (const a of result.data.activations) {
+      const tr = document.createElement('tr');
+      const release = byId.get(a.releaseId);
+      textCell(tr, 'v' + a.version);
+      textCell(tr, new Date(a.activatedAt).toLocaleString(), 'small');
+      textCell(tr, release ? release.manifestSha256.slice(0, 12) : a.releaseId, 'small');
+      hashCell(tr, a.codeHash);
+      textCell(tr, a.activatedBy || '-', 'small');
+      textCell(tr, a.note || '');
+      history.appendChild(tr);
+    }
+  }
+
+  async function sealRelease(r) {
+    const result = await api('POST', '/v1/admin/content/releases/' + r.releaseId + '/seal');
+    if (result.ok) await loadContent();
+    show($('conStatus'), result.ok ? 'Sealed. It can be made live now.' : problemText(result), result.ok);
+  }
+
+  async function activateRelease(r) {
+    if (!confirm('Make release ' + r.manifestSha256.slice(0, 12) + ' live for every device on build ' + r.codeHash.slice(0, 12) + '?')) return;
+
+    const result = await api('POST', '/v1/admin/content/activate', { releaseId: r.releaseId, note: $('conNote').value.trim() || null }, contentVersion);
+    if (result.ok) { $('conNote').value = ''; await loadContent(); }
+    show($('conStatus'), result.ok ? 'Live as version ' + result.data.version + '. Devices take it the next time the game is opened.'
+      : problemText(result) + (result.status === 412 ? ' (press Reload)' : ''), result.ok);
+  }
+
   $('tabConfig').onclick = () => view('config');
   $('tabEvents').onclick = () => view('events');
   $('tabStories').onclick = () => view('stories');
@@ -1941,6 +2045,8 @@
   $('tabCampaign').onclick = () => view('campaign');
   $('tabSignatures').onclick = () => view('signatures');
   $('tabRuns').onclick = () => view('runs');
+  $('tabContent').onclick = () => view('content');
+  $('conReload').onclick = () => { $('conStatus').textContent = ''; loadContent(); };
   $('runWaiting').onclick = () => loadRuns(false);
   $('runDecided').onclick = () => loadRuns(true);
   $('repReload').onclick = loadReports;
