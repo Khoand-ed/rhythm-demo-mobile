@@ -17,12 +17,19 @@ namespace Arknights.EditorTools {
         private const string OutputFolder = "Assets/StreamingAssets";
 
         [MenuItem("Arknights/AssetBundles/Build For Active Target", false, 0)]
-        public static void Build() {
+        private static void BuildFromMenu() {
+            if (Application.isPlaying) { Debug.LogError("Exit Play Mode first."); return; }
+
+            Build();
+        }
+
+        /// <summary>False when no bundles were built; the console says why.</summary>
+        public static bool Build() {
             string[] bundles = AssetDatabase.GetAllAssetBundleNames();
             if (bundles.Length == 0) {
                 Debug.LogError("[BuildAssetBundles] No AssetBundle names are assigned to any asset, so there is " +
                                "nothing to build. Assign bundle names first - see SETUP.md.");
-                return;
+                return false;
             }
 
             BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
@@ -30,7 +37,7 @@ namespace Arknights.EditorTools {
             if (platformName == null) {
                 Debug.LogError($"[BuildAssetBundles] ABManager has no bundle path for build target '{target}'. " +
                                "Switch to Windows, Android or iOS before building.");
-                return;
+                return false;
             }
 
             Directory.CreateDirectory(OutputFolder);
@@ -43,7 +50,7 @@ namespace Arknights.EditorTools {
                 BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode, target);
             if (manifest == null) {
                 Debug.LogError("[BuildAssetBundles] BuildPipeline.BuildAssetBundles failed - see the console above.");
-                return;
+                return false;
             }
 
             RenameManifestBundle(platformName);
@@ -53,6 +60,7 @@ namespace Arknights.EditorTools {
                       $"with manifest bundle '{platformName}'.");
 
             if (UsesPersistentDataPath(target)) DeployToPersistentDataPath(platformName);
+            return true;
         }
 
         /// <summary>
