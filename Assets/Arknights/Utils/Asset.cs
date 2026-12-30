@@ -4,12 +4,20 @@ using UnityEngine;
 namespace Tools {
     public class Asset {
         public static T Load<T>(string path, string name) where T : Object {
+#if UNITY_EDITOR
+            T simulated = BundleSimulation.Load<T>(path, name);
+            if (simulated != null) return simulated;
+#endif
             T asset = ABManager.Inst().LoadAsset<T>(name, path) ?? Resources.Load<T>(ResourcePath(path, name));
             if (asset == null) ReportMissing(path, name);
             return asset;
         }
 
         public static Object Load(string path, string name) {
+#if UNITY_EDITOR
+            Object simulated = BundleSimulation.Load<Object>(path, name);
+            if (simulated != null) return simulated;
+#endif
             Object asset = ABManager.Inst().LoadAsset<Object>(name, path) ?? Resources.Load(ResourcePath(path, name));
             if (asset == null) ReportMissing(path, name);
             return asset;
