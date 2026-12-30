@@ -62,8 +62,8 @@ RUN apt-get update \
 COPY --from=build /app ./
 
 # 非 root / The image's own unprivileged user ($APP_UID). It owns only the one folder the API
-# writes - uploaded notice pictures, App_Data/banners by default - and nothing it runs.
-RUN mkdir -p /app/App_Data/banners && chown -R "$APP_UID" /app/App_Data
+# writes - uploaded notice pictures and content releases, under App_Data by default - and nothing it runs.
+RUN mkdir -p /app/App_Data/banners /app/App_Data/content && chown -R "$APP_UID" /app/App_Data
 USER $APP_UID
 
 EXPOSE 8080

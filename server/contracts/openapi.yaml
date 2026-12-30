@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Promuse Backend API
-  version: 1.0.0-draft.26
+  version: 1.0.0-draft.27
   summary: Authentication and player state for the Promuse mobile rhythm game.
   description: |
     **Phase 1** authentication, **Phase 2** player state, **Phase 3** the economy -
@@ -55,6 +55,9 @@ info:
       than retrying on a schedule of its own.
 
 tags:
+  - name: content
+    description: |
+      The songs, charts and music a device downloads instead of finding them in its APK.
   - name: auth
     description: |
       Sign-in, token rotation and account linking. Phase 1.
@@ -1360,6 +1363,274 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '422':
           $ref: '#/components/responses/ValidationFailed'
+
+  /v1/content/current:
+    get:
+      tags: [content]
+      operationId: getCurrentContent
+      summary: The content release this build of the game should have.
+      security: []
+      description: |
+        Anonymous: the game asks before its title screen. A release is live for one code hash - the game
+        code it was built against - so an APK is only ever told of one it can load.
+
+        The ETag is the manifest's SHA-256, the content itself, so it survives a database whose
+        activations were numbered again. Refused with 426 to an outdated build, answered during
+        maintenance, rate limited per address.
+      parameters:
+        - name: platform
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [android]
+        - name: codeHash
+          in: query
+          required: true
+          schema:
+            $ref: '#/components/schemas/Sha256'
+        - name: If-None-Match
+          in: header
+          required: false
+          description: '`"<manifestSha256>"` of the release the device holds.'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The release to have. The device fetches what it lacks and starts from it.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentPointer'
+        '204':
+          description: No release is live for this code hash. The device keeps what it has.
+        '304':
+          description: The device holds it already.
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '426':
+          description: '`CLIENT_OUTDATED` - this build is older than the minimum.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /content/{platform}/files/{sha256}:
+    get:
+      tags: [content]
+      operationId: getContentFile
+      summary: One bundle, by the SHA-256 of its bytes.
+      security: []
+      description: |
+        Served here until a CDN is in front (`baseUrls` in the pointer). Immutable, and answers `Range`
+        with 206 so an interrupted download goes on where it stopped. Never gated.
+      parameters:
+        - $ref: '#/components/parameters/ContentPlatform'
+        - $ref: '#/components/parameters/ContentSha256'
+      responses:
+        '200':
+          description: The file.
+          content:
+            application/octet-stream: {}
+        '206':
+          description: The range asked for.
+        '404':
+          description: Not held here.
+
+  /content/{platform}/manifests/{sha256}.json:
+    get:
+      tags: [content]
+      operationId: getContentManifest
+      summary: A release's manifest, to the byte its hash is of.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ContentPlatform'
+        - $ref: '#/components/parameters/ContentSha256'
+      responses:
+        '200':
+          description: The manifest.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentManifest'
+        '404':
+          description: Not held here.
+
+  /v1/admin/content:
+    get:
+      tags: [admin]
+      operationId: getContentAdmin
+      summary: The releases, what is live, the history, and live releases that no longer match this server.
+      responses:
+        '200':
+          description: The newest fifty of each. The ETag is the version the next activation must match.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentAdminView'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /v1/admin/content/releases:
+    post:
+      tags: [admin]
+      operationId: registerContentRelease
+      summary: Register a release by its manifest.
+      description: |
+        The body is the manifest file itself; its bytes are kept, because its hash is what a device
+        checks it by. The same manifest again is the same release (200), and the answer lists only the
+        files still missing - which is how an upload cut short goes on.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentManifest'
+      responses:
+        '200':
+          description: Registered before.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentRegistration'
+        '201':
+          description: A new draft.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentRegistration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /v1/admin/content/files/{platform}/{sha256}:
+    put:
+      tags: [admin]
+      operationId: uploadContentFile
+      summary: Upload one file under the hash of its bytes.
+      parameters:
+        - $ref: '#/components/parameters/ContentPlatform'
+        - $ref: '#/components/parameters/ContentSha256'
+      requestBody:
+        required: true
+        content:
+          application/octet-stream: {}
+      responses:
+        '204':
+          description: Held. Sending it again changes nothing.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /v1/admin/content/releases/{releaseId}/seal:
+    post:
+      tags: [admin]
+      operationId: sealContentRelease
+      summary: Check a release and mark it fit to go live.
+      description: |
+        422 lists everything wrong at once, under `files` (not uploaded), `charts` (not the ones this
+        server judges by), `stages` (the campaign or a running event plays a chart it lacks) and
+        `operators` (not this server's ruleset).
+      parameters:
+        - name: releaseId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Sealed, now or before.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentRelease'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`CONTENT_RELEASE_NOT_FOUND`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+
+  /v1/admin/content/activate:
+    post:
+      tags: [admin]
+      operationId: activateContentRelease
+      summary: Make a sealed release live for the code hash it was built for.
+      description: Going back is activating the older release again. Checked again as sealing checks it.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentActivateRequest'
+      responses:
+        '201':
+          description: Live. A device takes it the next time the game is opened.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentActivation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: '`CONTENT_RELEASE_NOT_FOUND`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: '`CONTENT_NOT_SEALED`.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
 
   /v1/events:
     get:
@@ -2851,6 +3122,19 @@ components:
         decision the server is actually making.
 
   parameters:
+    ContentPlatform:
+      name: platform
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [android]
+    ContentSha256:
+      name: sha256
+      in: path
+      required: true
+      schema:
+        $ref: '#/components/schemas/Sha256'
     ClientVersion:
       name: X-Client-Version
       in: header
@@ -4212,6 +4496,201 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ConfigRevision'
+
+    Sha256:
+      type: string
+      pattern: '^[0-9a-f]{64}$'
+
+    ContentPointer:
+      type: object
+      required: [version, releaseId, manifestPath, manifestSha256, totalBytes, codeHash, unityVersion, baseUrls]
+      properties:
+        version:
+          type: integer
+        releaseId:
+          type: string
+        manifestPath:
+          type: string
+          description: Under any of baseUrls.
+        manifestSha256:
+          $ref: '#/components/schemas/Sha256'
+        totalBytes:
+          type: integer
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        unityVersion:
+          type: string
+        baseUrls:
+          type: array
+          description: Tried in order. A relative one is joined to this server.
+          items:
+            type: string
+
+    ContentFile:
+      type: object
+      required: [name, sha256, size, dependencies]
+      properties:
+        name:
+          type: string
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+        size:
+          type: integer
+        dependencies:
+          type: array
+          items:
+            type: string
+
+    ContentChart:
+      type: object
+      required: [stageId, sha256]
+      properties:
+        stageId:
+          type: string
+        sha256:
+          $ref: '#/components/schemas/Sha256'
+
+    ContentManifest:
+      type: object
+      required: [format, platform, unityVersion, codeHash, operatorsHash, builtAt, files, charts]
+      properties:
+        format:
+          type: integer
+        platform:
+          type: string
+        unityVersion:
+          type: string
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        operatorsHash:
+          type: string
+          pattern: '^[0-9a-f]{16}$'
+        builtAt:
+          type: string
+          format: date-time
+        note:
+          type: [string, 'null']
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentFile'
+        charts:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentChart'
+
+    ContentRelease:
+      type: object
+      required: [releaseId, platform, manifestSha256, codeHash, unityVersion, files, charts, totalBytes, builtAt, createdAt]
+      properties:
+        releaseId:
+          type: string
+          format: uuid
+        platform:
+          type: string
+        manifestSha256:
+          $ref: '#/components/schemas/Sha256'
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        unityVersion:
+          type: string
+        files:
+          type: integer
+        charts:
+          type: integer
+        totalBytes:
+          type: integer
+        builtAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: [string, 'null']
+        sealedAt:
+          type: [string, 'null']
+          format: date-time
+        liveVersion:
+          type: [integer, 'null']
+        note:
+          type: [string, 'null']
+
+    ContentRegistration:
+      type: object
+      required: [release, missing]
+      properties:
+        release:
+          $ref: '#/components/schemas/ContentRelease'
+        missing:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentFile'
+
+    ContentActivateRequest:
+      type: object
+      required: [releaseId]
+      properties:
+        releaseId:
+          type: string
+          format: uuid
+        note:
+          type: [string, 'null']
+          maxLength: 200
+
+    ContentActivation:
+      type: object
+      required: [version, releaseId, platform, codeHash, activatedAt]
+      properties:
+        version:
+          type: integer
+        releaseId:
+          type: string
+          format: uuid
+        platform:
+          type: string
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        activatedAt:
+          type: string
+          format: date-time
+        activatedBy:
+          type: [string, 'null']
+        note:
+          type: [string, 'null']
+
+    ContentWarning:
+      type: object
+      required: [releaseId, codeHash, problems]
+      properties:
+        releaseId:
+          type: string
+          format: uuid
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        problems:
+          type: array
+          items:
+            type: string
+
+    ContentAdminView:
+      type: object
+      required: [version, releases, activations, warnings]
+      properties:
+        version:
+          type: integer
+        releases:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentRelease'
+        activations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentActivation'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ContentWarning'
 
     EventGoal:
       type: string
