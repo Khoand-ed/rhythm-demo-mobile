@@ -4,6 +4,7 @@
     "references": [
         "Promuse.Content.Editor",
         "Promuse.Net",
+        "Rhythm.Core",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

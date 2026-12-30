@@ -190,6 +190,7 @@ public class BeatmapImporter
         if (main != null) chart.clip = main;
         chart.demoClip = demo;
         chart.cover = cover;
+        chart.sourceHash = ContentHash.OfText(System.IO.File.ReadAllBytes(jsonPath));
 
         if (isNew) AssetDatabase.CreateAsset(chart, assetPath);
         EditorUtility.SetDirty(chart);
@@ -198,6 +199,7 @@ public class BeatmapImporter
         AssignSongBundle(chart.clip, json.songId, "audio", jsonPath);
         AssignSongBundle(chart.demoClip, json.songId, "audio", jsonPath);
         AssignSongBundle(chart.cover, json.songId, "cover", jsonPath);
+        NameAudio(chart, jsonPath);
 
         Debug.Log(Summarise(assetPath, json, notes, baseSpeed, speed, minGap, noteWidth), chart);
         return chart;
@@ -398,6 +400,31 @@ public class BeatmapImporter
         if (isNew) AssetDatabase.CreateAsset(library, LibraryPath);
         EditorUtility.SetDirty(library);
         AssignBundle(library, LibraryBundle);
+    }
+
+    // 从文件上读回 / The names are read back off the clips rather than composed again: a clip shared with
+    // another song sits in that song's bundle, and the chart must ask for it there.
+    private static void NameAudio(SongChart chart, string jsonPath)
+    {
+        chart.audioBundle = BundleOf(chart.clip);
+        chart.audioAsset = chart.clip != null ? chart.clip.name : "";
+        chart.demoAsset = chart.demoClip != null ? chart.demoClip.name : "";
+
+        if (chart.demoClip != null && BundleOf(chart.demoClip) != chart.audioBundle)
+        {
+            Debug.LogWarning($"{jsonPath}: the demo is not in the same bundle as the song, so it is left out.");
+            chart.demoAsset = "";
+        }
+
+        EditorUtility.SetDirty(chart);
+    }
+
+    private static string BundleOf(Object asset)
+    {
+        if (asset == null) return "";
+
+        AssetImporter importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(asset));
+        return importer != null ? importer.assetBundleName : "";
     }
 
     // songs/<songId>/<part>. A name the content manifest would refuse is refused here, while the song is
