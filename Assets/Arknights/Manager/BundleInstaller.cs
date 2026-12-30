@@ -61,6 +61,7 @@ namespace Manager {
             }
 
             int copied = 0;
+            int failed = 0;
             foreach (string raw in shipped.Split('\n')) {
                 string relative = raw.Trim();
                 if (relative.Length == 0 || relative.StartsWith("#")) continue;
@@ -70,6 +71,7 @@ namespace Manager {
 
                     if (request.result != UnityWebRequest.Result.Success) {
                         Debug.LogError($"[BundleInstaller] Could not read {relative} from the build: {request.error}");
+                        failed++;
                         continue;
                     }
 
@@ -80,9 +82,16 @@ namespace Manager {
                 }
             }
 
+            // 这次先这样 / Not asked again until the next launch, which tries the whole copy once more: a
+            // file that did not land is a song that cannot be played, so the copy is not marked complete.
+            installed = true;
+            if (failed > 0) {
+                Debug.LogError($"[BundleInstaller] {failed} bundle file(s) are missing; the next launch copies again.");
+                yield break;
+            }
+
             // 最后写清单 / The list last: only a complete copy is marked as this build's.
             File.WriteAllText(localList, shipped);
-            installed = true;
             Debug.Log($"[BundleInstaller] Installed {copied} bundle file(s) into {root}.");
         }
 

@@ -35,7 +35,12 @@ namespace Arknights.EditorTools {
 
             Directory.CreateDirectory(OutputFolder);
             AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
-                OutputFolder, BuildAssetBundleOptions.None, target);
+                OutputFolder,
+                // LZ4 分块 / Compressed in chunks (LZ4), so opening a bundle reads its header and loading an
+                // asset reads that asset. The default, LZMA, unpacks the whole bundle into memory first - and
+                // a song's bundle is opened once to see that it is there and again to play it. StrictMode
+                // fails the build on an error it would otherwise only log.
+                BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode, target);
             if (manifest == null) {
                 Debug.LogError("[BuildAssetBundles] BuildPipeline.BuildAssetBundles failed - see the console above.");
                 return;
