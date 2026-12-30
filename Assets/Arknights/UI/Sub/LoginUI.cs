@@ -54,6 +54,14 @@ namespace UI.Sub {
         // 哪个服务器 / Which server a build that is not production talks to. Built by ServerBadgeSetup.
         public Text serverBadge;
 
+        // 徽标的底板 / The plate behind it, with its live dot: hidden together with the text, or production
+        // shows an empty plate. Linked by PersonaUIThemeSetup; an older prefab has none.
+        public GameObject serverBadgePlate;
+
+        // 左下角的版本 / The studio line in the bottom corner. Linked by PersonaUIThemeSetup; an older
+        // prefab without it shows no version there.
+        public Text versionMark;
+
         private Color black = new Color(0, 0, 0, 0);
         private Color red = new Color(0.74f, 0.36f, 0.36f, 0);
 
@@ -105,7 +113,11 @@ namespace UI.Sub {
             ServerTarget target = PlayerManager.Inst().Target;
             bool production = target.environment == ServerEnvironment.Production;
             serverBadge.gameObject.SetActive(!production);
+            if (serverBadgePlate != null) serverBadgePlate.SetActive(!production);
             serverBadge.text = $"{target.environment.ToString().ToUpperInvariant()} · v{Application.version}";
+
+            // 版本由构建说了算 / Written here, not in the prefab, so a version bump never leaves an old one.
+            if (versionMark != null) versionMark.text = $"PROMUSE STUDIO  //  CLIENT VER {Application.version}";
 
             home_login.onClick.AddListener(() => {
                 homePanel.DOFade(0,0.5f).OnComplete(() => {
