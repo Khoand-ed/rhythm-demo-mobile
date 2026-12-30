@@ -12,7 +12,7 @@ using Promuse.Persistence;
 namespace Promuse.Persistence.Migrations
 {
     [DbContext(typeof(PromuseDbContext))]
-    [Migration("20261230194912_ContentReleases")]
+    [Migration("20261230195629_ContentReleases")]
     partial class ContentReleases
     {
         /// <inheritdoc />
@@ -179,7 +179,7 @@ namespace Promuse.Persistence.Migrations
                         .HasColumnType("character varying(16)")
                         .HasColumnName("platform");
 
-                    b.Property<Guid>("ReleaseId")
+                    b.Property<Guid?>("ReleaseId")
                         .HasColumnType("uuid")
                         .HasColumnName("release_id");
 
@@ -2422,7 +2422,6 @@ namespace Promuse.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("ReleaseId")
                         .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired()
                         .HasConstraintName("fk_content_activations_content_releases_release_id");
                 });
 

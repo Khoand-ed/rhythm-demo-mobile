@@ -43,10 +43,18 @@ namespace Promuse.Contracts.Content
     /// </summary>
     public sealed record ContentActivateRequest(Guid ReleaseId, string? Note = null);
 
+    /// <summary>
+    /// Stops serving one build of the game: its devices are told of no release and keep what they have.
+    /// For a build nobody uses any more, whose last release would otherwise be compared with the server,
+    /// and warned about, for ever. Activating a release for it brings it back.
+    /// </summary>
+    public sealed record ContentRetireRequest(string Platform, string CodeHash, string? Note = null);
+
     /// <summary>One line of the history. The newest for a code hash is the one its devices get.</summary>
+    /// <param name="ReleaseId">Null when this line retired the build.</param>
     public sealed record ContentActivation(
         int Version,
-        Guid ReleaseId,
+        Guid? ReleaseId,
         string Platform,
         string CodeHash,
         DateTimeOffset ActivatedAt,
@@ -57,7 +65,7 @@ namespace Promuse.Contracts.Content
     public sealed record ContentWarning(Guid ReleaseId, string CodeHash, IReadOnlyList<string> Problems);
 
     /// <param name="Version">The newest activation, 0 before the first: the ETag the next one must match.</param>
-    /// <param name="Releases">The newest first.</param>
+    /// <param name="Releases">The newest first, and with them every one that is live or in the history below, however old.</param>
     /// <param name="Activations">The newest first.</param>
     public sealed record ContentAdminView(
         int Version,

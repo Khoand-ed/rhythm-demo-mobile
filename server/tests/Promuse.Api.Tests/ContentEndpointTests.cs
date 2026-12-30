@@ -345,6 +345,88 @@ public class ContentEndpointTests(PromuseApiFactory factory)
         await ProblemAsync(await ActivateAsync(admin, release.ReleaseId), HttpStatusCode.UnprocessableEntity);
     }
 
+    [Fact]
+    public async Task ARetiredBuild_IsToldNothing_UntilAReleaseIsActivatedForIt()
+    {
+        string admin = await TokenAsync(admin: true);
+        ContentRelease release = await SealedAsync(admin, "r " + _codeHash);
+        await ActivateAsync(admin, release.ReleaseId);
+
+        async Task<HttpResponseMessage> RetireAsync() => await SendAsync(HttpMethod.Post, "/v1/admin/content/retire", admin,
+            JsonContent.Create(new ContentRetireRequest("android", _codeHash, "nobody has it")), (await ViewAsync(admin)).Version);
+
+        Assert.Equal(HttpStatusCode.Created, (await RetireAsync()).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await CurrentAsync(_codeHash)).StatusCode);
+
+        ContentAdminView view = await ViewAsync(admin);
+        Assert.Null(view.Releases.Single(r => r.ReleaseId == release.ReleaseId).LiveVersion);
+        Assert.Null(view.Activations[0].ReleaseId);
+
+        await ProblemAsync(await RetireAsync(), HttpStatusCode.UnprocessableEntity);
+
+        await ActivateAsync(admin, release.ReleaseId);
+        Assert.Equal(HttpStatusCode.OK, (await CurrentAsync(_codeHash)).StatusCode);
+    }
+
+    /// <summary>Damaged on the disk after it was registered: a device would refuse what it downloads.</summary>
+    [Fact]
+    public async Task AManifestDamagedOnTheDisk_IsNotSealed()
+    {
+        string admin = await TokenAsync(admin: true);
+        byte[] bytes = Bundle("d " + _codeHash);
+        ContentRegistration draft = await RegisteredAsync(admin, Release(File("songs/library", bytes)));
+        await UploadAsync(admin, ContentHash.Of(bytes), bytes);
+
+        string path = factory.Services.GetRequiredService<ContentStore>().ManifestPath("android", draft.Release.ManifestSha256)!;
+        await System.IO.File.WriteAllTextAsync(path, "{");
+
+        Assert.Equal(["files"], (await ProblemAsync(await SealAsync(admin, draft.Release.ReleaseId), HttpStatusCode.UnprocessableEntity)).Errors!.Keys);
+    }
+
+    /// <summary>An event's mission can ask for a song that is on none of its own stages.</summary>
+    [Fact]
+    public async Task ARelease_WithoutAChartAMissionAsksFor_IsNotSealed()
+    {
+        string admin = await TokenAsync(admin: true);
+        byte[] bytes = Bundle("m " + _codeHash);
+        string eventId = "content_" + _codeHash[..8];
+        var asks = new Promuse.Contracts.Events.EventDefinition("Asks", null, null, DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddDays(1),
+            true, null, null, [], [new Promuse.Contracts.Events.EventMission("m1", "Clear it", Promuse.Contracts.Events.EventGoal.ClearStage, 1, 1, "only_a_mission", null)], [], [], []);
+
+        using IServiceScope scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<PromuseDbContext>();
+        db.GameEvents.Add(new Promuse.Persistence.Entities.GameEvent
+        {
+            EventId = eventId, Version = 1, StartsAt = asks.StartsAt, EndsAt = asks.EndsAt, IsActive = true,
+            Definition = Promuse.Api.Events.EventRules.Serialize(asks),
+        });
+        await db.SaveChangesAsync();
+
+        try
+        {
+            ContentRegistration draft = await RegisteredAsync(admin, Release(File("songs/library", bytes)));
+            await UploadAsync(admin, ContentHash.Of(bytes), bytes);
+            ApiProblem problem = await ProblemAsync(await SealAsync(admin, draft.Release.ReleaseId), HttpStatusCode.UnprocessableEntity);
+            Assert.Contains("only_a_mission", Assert.Single(problem.Errors!["stages"]));
+        }
+        finally
+        {
+            await db.GameEvents.Where(e => e.EventId == eventId).ExecuteDeleteAsync();
+        }
+    }
+
+    [Fact]
+    public async Task ANulCharacter_IsAValidationError_NotACrashOrAConflict()
+    {
+        string admin = await TokenAsync(admin: true);
+        await ProblemAsync(await RegisterAsync(admin, Release(File("songs/library", Bundle("n"))) with { Note = "a\0b" }), HttpStatusCode.UnprocessableEntity);
+
+        ContentRelease release = await SealedAsync(admin, "n " + _codeHash);
+        HttpResponseMessage response = await SendAsync(HttpMethod.Post, "/v1/admin/content/activate", admin,
+            JsonContent.Create(new ContentActivateRequest(release.ReleaseId, "a\0b")), (await ViewAsync(admin)).Version);
+        await ProblemAsync(response, HttpStatusCode.UnprocessableEntity);
+    }
+
     // --------------------------------------------------------------- who may ask
 
     [Fact]

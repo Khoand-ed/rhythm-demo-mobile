@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.Extensions.Options;
 using Microsoft.Net.Http.Headers;
 using Promuse.Api.Infrastructure;
 using Promuse.Api.LiveOps;
@@ -41,6 +40,7 @@ public static class ContentEndpoints
         admin.MapPut("/files/{platform}/{sha256}", UploadAsync);
         admin.MapPost("/releases/{releaseId:guid}/seal", SealAsync);
         admin.MapPost("/activate", ActivateAsync);
+        admin.MapPost("/retire", RetireAsync);
     }
 
     /// <summary>
@@ -97,6 +97,7 @@ public static class ContentEndpoints
     private static async Task<IResult> RegisterAsync(HttpContext http, ClaimsPrincipal user, ContentService content, CancellationToken ct)
     {
         if (!user.TryGetAccountId(out Guid adminId)) return ApiProblems.Unauthorized().ToResult();
+        LeaveSizeToTheStore(http);
 
         var outcome = await content.RegisterAsync(adminId, http.Request.Body, ct);
         return outcome.IsSuccess
@@ -105,16 +106,21 @@ public static class ContentEndpoints
     }
 
     private static async Task<IResult> UploadAsync(
-        string platform, string sha256, HttpContext http, ContentService content, IOptions<ContentOptions> options, CancellationToken ct)
+        string platform, string sha256, HttpContext http, ContentService content, CancellationToken ct)
     {
-        // Kestrel stops a body at 30 MB unless told otherwise; the store has its own limit.
-        if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
-        {
-            size.MaxRequestBodySize = options.Value.MaxFileBytes + 1;
-        }
+        LeaveSizeToTheStore(http);
 
         var outcome = await content.SaveFileAsync(platform, sha256, http.Request.Body, ct);
         return outcome.IsSuccess ? Results.NoContent() : outcome.Problem!.ToResult();
+    }
+
+    /// <summary>
+    /// Kestrel stops a body at 30 MB, by throwing - which leaves here as a 500. These two routes count for
+    /// themselves and stop reading at their own limit, with an answer that names it. Administrators only.
+    /// </summary>
+    private static void LeaveSizeToTheStore(HttpContext http)
+    {
+        if (http.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size) size.MaxRequestBodySize = null;
     }
 
     private static async Task<IResult> SealAsync(Guid releaseId, ContentService content, CancellationToken ct)
@@ -123,12 +129,20 @@ public static class ContentEndpoints
         return outcome.IsSuccess ? Results.Json(outcome.Value) : outcome.Problem!.ToResult();
     }
 
-    private static async Task<IResult> ActivateAsync(
-        ContentActivateRequest request, HttpContext http, ClaimsPrincipal user, ContentService content, CancellationToken ct)
+    private static Task<IResult> ActivateAsync(
+        ContentActivateRequest request, HttpContext http, ClaimsPrincipal user, ContentService content, CancellationToken ct) =>
+        ChangeAsync(http, user, (adminId, ifMatch) => content.ActivateAsync(adminId, ifMatch, request, ct));
+
+    private static Task<IResult> RetireAsync(
+        ContentRetireRequest request, HttpContext http, ClaimsPrincipal user, ContentService content, CancellationToken ct) =>
+        ChangeAsync(http, user, (adminId, ifMatch) => content.RetireAsync(adminId, ifMatch, request, ct));
+
+    private static async Task<IResult> ChangeAsync(
+        HttpContext http, ClaimsPrincipal user, Func<Guid, string?, Task<Outcome<ContentActivation>>> change)
     {
         if (!user.TryGetAccountId(out Guid adminId)) return ApiProblems.Unauthorized().ToResult();
 
-        var outcome = await content.ActivateAsync(adminId, http.Request.Headers[HeaderNames.IfMatch], request, ct);
+        var outcome = await change(adminId, http.Request.Headers[HeaderNames.IfMatch]);
         if (!outcome.IsSuccess) return outcome.Problem!.ToResult();
 
         http.Response.Headers.ETag = PlayerService.ETagFor(outcome.Value!.Version);

@@ -1632,6 +1632,42 @@ paths:
         '428':
           $ref: '#/components/responses/PreconditionRequired'
 
+  /v1/admin/content/retire:
+    post:
+      tags: [admin]
+      operationId: retireContentBuild
+      summary: Stop serving one build of the game.
+      description: Its devices are answered 204 and keep what they have. Activating a release for it brings it back.
+      parameters:
+        - $ref: '#/components/parameters/IfMatch'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContentRetireRequest'
+      responses:
+        '201':
+          description: Retired; the line in the history has no release.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContentActivation'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: '`FORBIDDEN` - signed in, but not an administrator.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+        '422':
+          $ref: '#/components/responses/ValidationFailed'
+        '428':
+          $ref: '#/components/responses/PreconditionRequired'
+
   /v1/events:
     get:
       tags: [events]
@@ -4638,15 +4674,28 @@ components:
           type: [string, 'null']
           maxLength: 200
 
+    ContentRetireRequest:
+      type: object
+      required: [platform, codeHash]
+      properties:
+        platform:
+          type: string
+        codeHash:
+          $ref: '#/components/schemas/Sha256'
+        note:
+          type: [string, 'null']
+          maxLength: 200
+
     ContentActivation:
       type: object
-      required: [version, releaseId, platform, codeHash, activatedAt]
+      required: [version, platform, codeHash, activatedAt]
       properties:
         version:
           type: integer
         releaseId:
-          type: string
+          type: [string, 'null']
           format: uuid
+          description: Null when the line retired the build.
         platform:
           type: string
         codeHash:

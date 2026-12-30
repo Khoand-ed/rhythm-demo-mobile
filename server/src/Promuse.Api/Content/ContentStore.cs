@@ -16,9 +16,12 @@ public sealed class ContentOptions
 
     /// <summary>
     /// Where a device fetches them, tried in order. "/content/" is this server itself; a CDN's address
-    /// goes in front of it once there is one.
+    /// goes in front of it once there is one. Empty means this server alone: a default written here could
+    /// not be configured away, because .NET adds what is configured after the elements already there.
     /// </summary>
-    public string[] BaseUrls { get; set; } = ["/content/"];
+    public string[] BaseUrls { get; set; } = [];
+
+    public static readonly string[] ThisServer = ["/content/"];
 
     /// <summary>The largest single file taken in. A bundle near this is one to split.</summary>
     public long MaxFileBytes { get; set; } = 256L * 1024 * 1024;
@@ -77,6 +80,8 @@ public sealed class ContentStore(IOptions<ContentOptions> options, IWebHostEnvir
                     await file.WriteAsync(buffer.AsMemory(0, read), ct);
                 }
 
+                // 断电也要在 / On the disk before it has its name: a name is taken as proof of what is in it.
+                file.Flush(flushToDisk: true);
                 actual = Convert.ToHexStringLower(hash.GetHashAndReset());
             }
 
@@ -100,8 +105,42 @@ public sealed class ContentStore(IOptions<ContentOptions> options, IWebHostEnvir
         Directory.CreateDirectory(Path.GetDirectoryName(target)!);
         Directory.CreateDirectory(Path.GetDirectoryName(temporary)!);
 
-        await File.WriteAllBytesAsync(temporary, bytes, ct);
-        File.Move(temporary, target, overwrite: true);
+        try
+        {
+            await using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
+            {
+                await file.WriteAsync(bytes, ct);
+                file.Flush(flushToDisk: true);
+            }
+            File.Move(temporary, target, overwrite: true);
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
+    /// <summary>The manifest's file is there and is the one its name says. Small enough to read each time it matters.</summary>
+    public bool HasManifest(string platform, string sha256) =>
+        ManifestPath(platform, sha256) is { } path && ContentHash.Of(File.ReadAllBytes(path)) == sha256;
+
+    /// <summary>
+    /// 上次没写完的 / Deletes what uploads cut off by a stop left behind. Only what is over a day old, so an
+    /// upload going on now - in this process, or the one it is replacing - is left alone.
+    /// </summary>
+    public int RemoveAbandoned(DateTimeOffset now)
+    {
+        string folder = Path.Combine(Root, "tmp");
+        if (!Directory.Exists(folder)) return 0;
+
+        int removed = 0;
+        foreach (string path in Directory.EnumerateFiles(folder))
+        {
+            if (now - File.GetLastWriteTimeUtc(path) < TimeSpan.FromDays(1)) continue;
+            File.Delete(path);
+            removed++;
+        }
+        return removed;
     }
 
     // 先看名字 / The name is checked before it becomes a path: a platform this game has and a plain hash,

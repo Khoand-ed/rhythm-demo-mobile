@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Npgsql;
 using Promuse.Api.Campaign;
 using Promuse.Api.Events;
 using Promuse.Api.Infrastructure;
@@ -35,14 +36,15 @@ public sealed class ContentService(
         var live = await db.ContentActivations.AsNoTracking()
             .Where(a => a.Platform == platform && a.CodeHash == codeHash)
             .OrderByDescending(a => a.Version)
-            .Join(db.ContentReleases, a => a.ReleaseId, r => r.Id, (a, r) => new { a.Version, Release = r })
+            .Select(a => new { a.Version, Release = db.ContentReleases.FirstOrDefault(r => r.Id == a.ReleaseId) })
             .FirstOrDefaultAsync(ct);
-        if (live is null) return null;
+        if (live?.Release is null) return null;
 
         ContentManifest manifest = Parse(live.Release.Manifest);
         return new ContentPointer(live.Version, live.Release.Id.ToString(),
                                   ContentPaths.Manifest(platform, live.Release.ManifestSha256), live.Release.ManifestSha256,
-                                  ContentDiff.TotalBytes(manifest), codeHash, manifest.UnityVersion, options.Value.BaseUrls);
+                                  ContentDiff.TotalBytes(manifest), codeHash, manifest.UnityVersion,
+                                  options.Value.BaseUrls is { Length: > 0 } urls ? urls : ContentOptions.ThisServer);
     }
 
     // --------------------------------------------------------------- publishing
@@ -69,6 +71,10 @@ public sealed class ContentService(
         IReadOnlyList<string> malformed = ContentRules.Validate(manifest);
         if (malformed.Count > 0) return Invalid<ContentRegistration>("manifest", [.. malformed]);
 
+        // Postgres takes no NUL in text or jsonb, and nothing in a manifest has a use for one.
+        string document = JsonSerializer.Serialize(manifest, Json);
+        if (document.Contains(@"\u0000")) return Invalid<ContentRegistration>("manifest", "It contains a NUL character.");
+
         string sha256 = ContentHash.Of(bytes);
         ReleaseRow? row = await FindAsync(manifest!.Platform, sha256, ct);
         bool created = row is null;
@@ -82,7 +88,7 @@ public sealed class ContentService(
                 Id = Guid.NewGuid(),
                 Platform = manifest.Platform,
                 ManifestSha256 = sha256,
-                Manifest = JsonSerializer.Serialize(manifest, Json),
+                Manifest = document,
                 CodeHash = manifest.CodeHash,
                 CreatedAt = clock.GetUtcNow(),
                 CreatedBy = adminId,
@@ -93,13 +99,12 @@ public sealed class ContentService(
             {
                 await db.SaveChangesAsync(ct);
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException e) when (IsDuplicate(e))
             {
                 // 同时登记了两次 / Registered twice at once: the unique index kept one, and it is this one too.
                 db.ChangeTracker.Clear();
                 created = false;
-                row = await FindAsync(manifest.Platform, sha256, ct) ?? throw new InvalidOperationException(
-                    "A content release could not be stored, and no other request had stored it.");
+                row = (await FindAsync(manifest.Platform, sha256, ct))!;
             }
         }
 
@@ -146,28 +151,45 @@ public sealed class ContentService(
     public async Task<Outcome<ContentActivation>> ActivateAsync(
         Guid adminId, string? ifMatch, ContentActivateRequest request, CancellationToken ct)
     {
-        if (request.Note is { Length: > MaxNote }) return Invalid<ContentActivation>("note", $"At most {MaxNote} characters.");
-        if (!PlayerService.TryParseETag(ifMatch, out int expected)) return Outcome<ContentActivation>.Fail(ApiProblems.PreconditionRequired());
-
         ReleaseRow? row = await db.ContentReleases.AsNoTracking().FirstOrDefaultAsync(r => r.Id == request.ReleaseId, ct);
         if (row is null) return Outcome<ContentActivation>.Fail(ApiProblems.ContentReleaseNotFound());
         if (row.SealedAt is null) return Outcome<ContentActivation>.Fail(ApiProblems.ContentNotSealed());
 
-        int current = await VersionAsync(ct);
-        if (expected != current) return Outcome<ContentActivation>.Fail(ApiProblems.ContentConflict(current));
-
         Dictionary<string, string[]> problems = await ProblemsAsync(row, ct);
         if (problems.Count > 0) return Outcome<ContentActivation>.Fail(ApiProblems.ValidationFailed(problems));
+
+        return await AppendAsync(adminId, ifMatch, row.Id, row.Platform, row.CodeHash, request.Note, ct);
+    }
+
+    /// <summary>Stops serving a build of the game nobody uses any more. Its devices keep what they have.</summary>
+    public async Task<Outcome<ContentActivation>> RetireAsync(
+        Guid adminId, string? ifMatch, ContentRetireRequest request, CancellationToken ct)
+    {
+        bool live = await LiveRows().AnyAsync(a => a.Platform == request.Platform && a.CodeHash == request.CodeHash, ct);
+        if (!live) return Invalid<ContentActivation>("codeHash", "No release is live for that build.");
+
+        return await AppendAsync(adminId, ifMatch, null, request.Platform, request.CodeHash, request.Note, ct);
+    }
+
+    private async Task<Outcome<ContentActivation>> AppendAsync(
+        Guid adminId, string? ifMatch, Guid? releaseId, string platform, string codeHash, string? note, CancellationToken ct)
+    {
+        if (note is { Length: > MaxNote }) return Invalid<ContentActivation>("note", $"At most {MaxNote} characters.");
+        if (note?.Contains('\0') == true) return Invalid<ContentActivation>("note", "It contains a NUL character.");
+        if (!PlayerService.TryParseETag(ifMatch, out int expected)) return Outcome<ContentActivation>.Fail(ApiProblems.PreconditionRequired());
+
+        int current = await VersionAsync(ct);
+        if (expected != current) return Outcome<ContentActivation>.Fail(ApiProblems.ContentConflict(current));
 
         var activation = new ActivationRow
         {
             Version = current + 1,
-            ReleaseId = row.Id,
-            Platform = row.Platform,
-            CodeHash = row.CodeHash,
+            ReleaseId = releaseId,
+            Platform = platform,
+            CodeHash = codeHash,
             ActivatedAt = clock.GetUtcNow(),
             ActivatedBy = adminId,
-            Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim(),
+            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
         };
         db.ContentActivations.Add(activation);
 
@@ -175,7 +197,7 @@ public sealed class ContentService(
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (IsDuplicate(e))
         {
             // The primary key refused the second of two administrators who read the same version.
             db.ChangeTracker.Clear();
@@ -189,12 +211,10 @@ public sealed class ContentService(
 
     public async Task<ContentAdminView> AdminViewAsync(CancellationToken ct)
     {
+        // 版本先读 / The version first: something activated between these reads then makes the page's next
+        // change a conflict, rather than going through on a list that does not show it.
+        int current = await VersionAsync(ct);
         Dictionary<Guid, int> live = await LiveAsync(ct);
-
-        var releases = await db.ContentReleases.AsNoTracking()
-            .OrderByDescending(r => r.CreatedAt).Take(Listed)
-            .Select(r => new { Row = r, By = db.Accounts.Where(a => a.Id == r.CreatedBy).Select(a => a.Username).FirstOrDefault() })
-            .ToListAsync(ct);
 
         List<ContentActivation> activations = await db.ContentActivations.AsNoTracking()
             .OrderByDescending(a => a.Version).Take(Listed)
@@ -202,8 +222,19 @@ public sealed class ContentService(
                 db.Accounts.Where(x => x.Id == a.ActivatedBy).Select(x => x.Username).FirstOrDefault(), a.Note))
             .ToListAsync(ct);
 
+        // 在线的和能退回的都要在 / What is live, and what can be gone back to, is listed however many drafts came since.
+        List<Guid> named = [.. live.Keys.Concat(activations.Where(a => a.ReleaseId is not null).Select(a => a.ReleaseId!.Value)).Distinct()];
+        List<Guid> newest = await db.ContentReleases.OrderByDescending(r => r.CreatedAt).Take(Listed).Select(r => r.Id).ToListAsync(ct);
+        List<Guid> shown = [.. named.Union(newest)];
+
+        var releases = await db.ContentReleases.AsNoTracking()
+            .Where(r => shown.Contains(r.Id))
+            .OrderByDescending(r => r.CreatedAt)
+            .Select(r => new { Row = r, By = db.Accounts.Where(a => a.Id == r.CreatedBy).Select(a => a.Username).FirstOrDefault() })
+            .ToListAsync(ct);
+
         return new ContentAdminView(
-            await VersionAsync(ct),
+            current,
             [.. releases.Select(r => Describe(r.Row, r.By, live.TryGetValue(r.Row.Id, out int version) ? version : null))],
             activations,
             await WarningsAsync(ct));
@@ -245,13 +276,13 @@ public sealed class ContentService(
         // its size is enough.
         var missing = ContentDiff.Plan(manifest, f => store.Has(manifest.Platform, f)).Download
             .Select(f => $"'{f.Name}' ({f.Sha256}) has not been uploaded.").ToList();
-        if (store.ManifestPath(row.Platform, row.ManifestSha256) is null) missing.Add("The manifest's own file is gone; register it again.");
+        if (!store.HasManifest(row.Platform, row.ManifestSha256)) missing.Add("The manifest's own file is gone or damaged; register it again.");
         if (missing.Count > 0) problems["files"] = [.. missing];
 
         return problems;
     }
 
-    /// <summary>The charts players are sent to now or soon: the campaign's, and those of events not yet over.</summary>
+    /// <summary>The charts players are sent to now or soon: the campaign's, and the stages and missions of events not yet over.</summary>
     private async Task<IReadOnlyList<string>> PlayedStagesAsync(CancellationToken ct)
     {
         DateTimeOffset now = clock.GetUtcNow();
@@ -260,19 +291,25 @@ public sealed class ContentService(
             .Where(e => e.IsActive && e.EndsAt > now).Select(e => e.Definition).ToListAsync(ct);
 
         return [.. campaigns.SelectMany(c => CampaignRules.Parse(c).Chapters).SelectMany(c => c.Stages).Select(s => s.ChartId),
-                .. events.SelectMany(e => EventRules.Parse(e).Stages).Select(s => s.StageId)];
+                .. events.Select(EventRules.Parse).SelectMany(e => e.Stages.Select(s => s.StageId)
+                    .Concat(e.Missions.Select(m => m.StageId).OfType<string>().Where(s => s.Length > 0)))];
     }
 
     /// <summary>Each live release and the version it is live under.</summary>
     private async Task<Dictionary<Guid, int>> LiveAsync(CancellationToken ct)
     {
-        var newest = await db.ContentActivations.AsNoTracking()
-            .Where(a => !db.ContentActivations.Any(b => b.Platform == a.Platform && b.CodeHash == a.CodeHash && b.Version > a.Version))
-            .Select(a => new { a.ReleaseId, a.Version })
-            .ToListAsync(ct);
+        var newest = await LiveRows().Select(a => new { a.ReleaseId, a.Version }).ToListAsync(ct);
 
-        return newest.ToDictionary(a => a.ReleaseId, a => a.Version);
+        return newest.ToDictionary(a => a.ReleaseId!.Value, a => a.Version);
     }
+
+    /// <summary>The newest activation of each code hash, but for those retired.</summary>
+    private IQueryable<ActivationRow> LiveRows() =>
+        db.ContentActivations.AsNoTracking().Where(a => a.ReleaseId != null
+            && !db.ContentActivations.Any(b => b.Platform == a.Platform && b.CodeHash == a.CodeHash && b.Version > a.Version));
+
+    private static bool IsDuplicate(DbUpdateException e) =>
+        e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     private async Task<int> VersionAsync(CancellationToken ct) =>
         await db.ContentActivations.MaxAsync(a => (int?)a.Version, ct) ?? 0;

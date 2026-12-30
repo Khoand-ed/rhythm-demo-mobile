@@ -40,7 +40,7 @@ namespace Promuse.Persistence.Migrations
                 columns: table => new
                 {
                     version = table.Column<int>(type: "integer", nullable: false),
-                    release_id = table.Column<Guid>(type: "uuid", nullable: false),
+                    release_id = table.Column<Guid>(type: "uuid", nullable: true),
                     platform = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
                     code_hash = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
                     activated_at = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),

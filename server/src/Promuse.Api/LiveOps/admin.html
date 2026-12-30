@@ -390,7 +390,8 @@
     <div class="top"><h2>Content releases</h2><button id="conReload" class="ghost" type="button">Reload</button></div>
     <div class="muted small">Songs, charts and music a device downloads. A release fits one build of the game - its code - and
       each build has its own live release. Seal checks a release against this server's charts and operators; Activate makes it
-      live for its build. To go back, activate the older one again.</div>
+      live for its build. To go back, activate the older one again. Retire
+      build stops serving a build nobody uses any more.</div>
     <div id="conWarnings"></div>
     <div class="row" style="margin-top:10px"><label for="conNote">Note (why)</label><input id="conNote" type="text" maxlength="200" placeholder="Kept in the history with the next Activate"></div>
     <div class="scroll"><table>
@@ -2003,6 +2004,7 @@
       const actions = cell(tr);
       if (!r.sealedAt) actions.appendChild(button('Seal', () => sealRelease(r)));
       else if (r.liveVersion === null) actions.appendChild(button('Activate', () => activateRelease(r)));
+      else actions.appendChild(button('Retire build', () => retireBuild(r)));
       rows.appendChild(tr);
     }
 
@@ -2013,7 +2015,7 @@
       const release = byId.get(a.releaseId);
       textCell(tr, 'v' + a.version);
       textCell(tr, new Date(a.activatedAt).toLocaleString(), 'small');
-      textCell(tr, release ? release.manifestSha256.slice(0, 12) : a.releaseId, 'small');
+      textCell(tr, release ? release.manifestSha256.slice(0, 12) : 'build retired', 'small');
       hashCell(tr, a.codeHash);
       textCell(tr, a.activatedBy || '-', 'small');
       textCell(tr, a.note || '');
@@ -2025,6 +2027,16 @@
     const result = await api('POST', '/v1/admin/content/releases/' + r.releaseId + '/seal');
     if (result.ok) await loadContent();
     show($('conStatus'), result.ok ? 'Sealed. It can be made live now.' : problemText(result), result.ok);
+  }
+
+  async function retireBuild(r) {
+    if (!confirm('Stop serving content to build ' + r.codeHash.slice(0, 12) + '? Only for a build nobody uses any more. Its devices keep what they have.')) return;
+
+    const result = await api('POST', '/v1/admin/content/retire',
+      { platform: r.platform, codeHash: r.codeHash, note: $('conNote').value.trim() || null }, contentVersion);
+    if (result.ok) { $('conNote').value = ''; await loadContent(); }
+    show($('conStatus'), result.ok ? 'Retired. Activating a release for that build brings it back.'
+      : problemText(result) + (result.status === 412 ? ' (press Reload)' : ''), result.ok);
   }
 
   async function activateRelease(r) {

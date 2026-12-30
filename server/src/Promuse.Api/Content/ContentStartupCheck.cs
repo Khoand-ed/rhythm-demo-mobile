@@ -11,7 +11,8 @@ namespace Promuse.Api.Content;
 /// be ready, would roll the deploy back over content an administrator can put right in a minute.
 /// </summary>
 public sealed class ContentStartupCheck(
-    IServiceScopeFactory scopes, PromuseMetrics metrics, ILogger<ContentStartupCheck> log) : BackgroundService
+    IServiceScopeFactory scopes, ContentStore store, TimeProvider clock, PromuseMetrics metrics,
+    ILogger<ContentStartupCheck> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -20,6 +21,9 @@ public sealed class ContentStartupCheck(
 
         try
         {
+            int abandoned = store.RemoveAbandoned(clock.GetUtcNow());
+            if (abandoned > 0) log.LogInformation("Deleted {Count} content upload(s) that were never finished.", abandoned);
+
             using IServiceScope scope = scopes.CreateScope();
             IReadOnlyList<ContentWarning> warnings =
                 await scope.ServiceProvider.GetRequiredService<ContentService>().WarningsAsync(stoppingToken);

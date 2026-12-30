@@ -34,7 +34,8 @@ public class ContentRelease
 }
 
 /// <summary>
-/// One release made live. The live release of a code hash is the newest row for it.
+/// One release made live, or a build of the game retired. The newest row for a code hash decides: its
+/// release is live, or - with none - that build is no longer served.
 ///
 /// 只增不改 / Append-only and numbered like the remote config, for the same two reasons: the table is
 /// its own history, and the primary key refuses the second of two administrators acting at once.
@@ -44,7 +45,8 @@ public class ContentActivation
 {
     public int Version { get; set; }
 
-    public Guid ReleaseId { get; set; }
+    /// <summary>Null: the build with this code hash was retired.</summary>
+    public Guid? ReleaseId { get; set; }
 
     /// <summary>The release's own platform and code hash, repeated here so a device's question is one index lookup.</summary>
     public string Platform { get; set; } = string.Empty;

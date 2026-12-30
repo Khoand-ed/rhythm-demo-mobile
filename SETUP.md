@@ -237,6 +237,8 @@ builds one). The admin page's **Content** tab lists the releases uploaded to thi
 - **Activate** makes a sealed release live for the build of the game it was made for - its code hash.
   Each build has its own, so an older APK keeps its release when a newer one gets another. To go
   back, activate the older release again.
+- **Retire build** stops serving a build nobody uses any more, so its last release is no longer
+  compared with the server.
 - A warning at the top names a live release that no longer matches the server, after a deploy that
   changed a chart or an operator. Its players' runs are refused until a new release is live.
 
