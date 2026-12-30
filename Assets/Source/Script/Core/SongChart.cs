@@ -13,15 +13,24 @@ public class SongChart : ScriptableObject
     public string songName;
     public string author;
 
+    [Tooltip("SHA-256 of the beatmap JSON this chart was imported from (ContentHash.OfText). " +
+             "Written by the importer; tells a chart apart from the one the server judges with.")]
+    public string sourceHash;
+
     [Header("Presentation")]
     public Sprite cover;
 
-    [Tooltip("Short preview clip for the song select screen.")]
-    public AudioClip demoClip;
-
     [Header("Audio")]
-    [Tooltip("The gameplay track. Applied to the Conductor's AudioSource at start.")]
-    public AudioClip clip;
+    // 名字, 不是引用 / Names, not references: a chart that referenced its clip would pull the audio of
+    // every song into memory with the song list, and into the APK with any scene that names a chart.
+    [Tooltip("The bundle the audio is in, e.g. songs/song_002/audio. Written by the importer.")]
+    public string audioBundle;
+
+    [Tooltip("The gameplay track's asset name inside audioBundle.")]
+    public string audioAsset;
+
+    [Tooltip("The preview's asset name inside audioBundle; empty when the song has none.")]
+    public string demoAsset;
 
     [Tooltip("Per-song sync offset in seconds, added to the player's device latency.")]
     public float offset;

@@ -76,17 +76,18 @@ has other `Image` types in scope.
 
 ## Checks
 
-Run before pushing. All five are stdlib Python, no dependencies:
+Run before pushing. All six are stdlib Python, no dependencies:
 
 ```bash
 python ci/check_meta.py              # missing/orphan .meta, duplicate GUIDs
 python ci/check_beatmaps.py --all --strict
 python ci/check_stories.py --strict  # story scripts parse, carry line ids, name real backgrounds
 python ci/check_items.py             # server/data/items.json matches the ItemMetas
+python ci/check_content_refs.py      # nothing with a bundle name is also built into the player
 python ci/check_repo_hygiene.py      # stray build output, LFS integrity, conflict markers
 ```
 
-`.github/workflows/project-checks.yml` runs the same five on every PR — no Unity
+`.github/workflows/project-checks.yml` runs the same six on every PR — no Unity
 licence, no secrets. `.github/workflows/unity-tests.yml` compiles the Unity project's
 C#: on each push to main, each PR from this repository, weekly and by hand, it opens
 the project in Unity and runs every EditMode test assembly, not only Rhythm.Core's.
@@ -101,7 +102,9 @@ Only an Android build compiles all of them, and no CI makes one.
 
 | | |
 |---|---|
-| Renaming `productName`/`companyName` | `persistentDataPath` derives from them, orphaning deployed AssetBundles — all audio vanishes. Run `Arknights/AssetBundles/Deploy To Persistent Data Path` after |
+| Renaming `productName`/`companyName` | `persistentDataPath` derives from them, so everything the game saved on that machine stays behind under the old name |
+| Referencing a song, a chart or its audio from a scene, a prefab or anything under `Resources` | They have bundle names and are loaded by them (`SongLibrary`, `BundleAudio`, `Asset.Load`). A reference builds a second copy into the APK and nothing on screen looks wrong; `ci/check_content_refs.py` fails and prints the path |
+| Building a song's bundles, or changing `BundleInstaller`, `ContentIndex` or `ContentReleaseWriter` | The songs exist on a phone only as the content release: `manifest.json` written last, each bundle under its SHA-256. Write the manifest before its files are whole, or delete a file the manifest in use names, and a phone stopped there has no songs. `ContentBuild/` and `Assets/StreamingAssets/` hold music that is not ours to publish: never track them |
 | `excludePlatforms` on `Arknights.asmdef` | Drops the whole front-end from the Android build; the game will not run on a device |
 | Moving a `.cs` without its `.meta` | Breaks every reference. Move both, or move it inside Unity |
 | Editing Lua in `Assets/Arknights/Resources/LuaScripts/` | Live in the Editor (reads disk first); a device has no such file and reads the copy built into the player through the `Resources` fallback, so rebuild the player before testing on a phone. Keep the folder under `Resources` - outside it a phone has no Lua at all and the front-end never starts |

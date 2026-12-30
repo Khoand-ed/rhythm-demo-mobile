@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using Promuse.Contracts.Content;
 using UnityEditor;
 using UnityEngine;
 
@@ -11,6 +12,10 @@ public class BeatmapImporter
 {
     private const string BeatmapsRoot = "Assets/Beatmaps";
     private const string LibraryPath = "Assets/Beatmaps/BeatmapLibrary.asset";
+
+    // 曲库一个包, 每首歌的音频各一个 / The library and every chart are one small bundle, so the song list
+    // opens without any audio; each song's audio and cover are bundles of their own.
+    private const string LibraryBundle = "songs/library";
 
     [MenuItem("Beatmap/Import All Beatmaps", false, 20)]
     public static void ImportAll()
@@ -38,7 +43,7 @@ public class BeatmapImporter
             // called main would have its charts' audio wiped on every import.
             if (main == null) main = LoadOnlyClip(songFolder);
 
-            if (main == null) Debug.LogWarning($"{songFolder}: no main audio found (expected main.mp3); charts keep whatever clip they already had.");
+            if (main == null) Debug.LogWarning($"{songFolder}: no main audio found (expected main.mp3); charts keep whatever audio they already had.");
             if (demo == null) Debug.LogWarning($"{songFolder}: no demo audio found (expected demo.mp3).");
             if (cover == null) Debug.LogWarning($"{songFolder}: no cover found (expected cover.png).");
 
@@ -179,15 +184,18 @@ public class BeatmapImporter
         chart.offset = json.offset;
         chart.noteSpeed = speed;
         chart.notes = notes;
-        // A chart whose audio lives outside its folder (Beatmap Studio can
-        // generate from any clip) keeps the clip it already has, rather than
-        // being silenced by a re-import.
-        if (main != null) chart.clip = main;
-        chart.demoClip = demo;
         chart.cover = cover;
+        chart.sourceHash = ContentHash.OfText(System.IO.File.ReadAllBytes(jsonPath));
 
         if (isNew) AssetDatabase.CreateAsset(chart, assetPath);
         EditorUtility.SetDirty(chart);
+
+        // A chart whose audio lives outside its folder (Beatmap Studio can
+        // generate from any clip) keeps the audio it already has, rather than
+        // being silenced by a re-import: main is null then.
+        ChartAudio.Set(chart, main, demo);
+        if (cover != null) ChartAudio.AssignSongBundle(cover, json.songId, "cover");
+        ChartAudio.Assign(chart, LibraryBundle);
 
         Debug.Log(Summarise(assetPath, json, notes, baseSpeed, speed, minGap, noteWidth), chart);
         return chart;
@@ -387,6 +395,7 @@ public class BeatmapImporter
 
         if (isNew) AssetDatabase.CreateAsset(library, LibraryPath);
         EditorUtility.SetDirty(library);
+        ChartAudio.Assign(library, LibraryBundle);
     }
 
     private static string Summarise(string assetPath, BeatmapJson json, List<NoteData> notes,

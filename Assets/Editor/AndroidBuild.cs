@@ -7,8 +7,8 @@ using UnityEngine;
 
 /// <summary>
 /// 安卓开发包 / Builds a development APK for a phone, in the one order that works:
-///   1. the AssetBundles for Android into StreamingAssets, with the list BundleInstaller copies out of
-///      the APK on the first launch (otherwise a phone has no music),
+///   1. the content release - the AssetBundles and their manifest - into StreamingAssets, which
+///      BundleInstaller copies out of the APK on the first launch (otherwise a phone has no songs and no music),
 ///   2. the player, a Development build - the only kind allowed to call the dev API over plain HTTP
 ///      (Player Settings: insecureHttpOption = development builds only).
 ///
@@ -59,7 +59,13 @@ public static class AndroidBuild
             return false;
         }
 
-        BuildAssetBundles.Build();
+        // 没有包就没有歌 / The songs are only in the bundles. Carrying on would hand out an APK with none, or
+        // with the ones from the last build, and call it a success.
+        if (!BuildAssetBundles.Build())
+        {
+            Debug.LogError("[AndroidBuild] No APK: the AssetBundles were not built, and the songs are in them.");
+            return false;
+        }
 
         var scenes = new List<string>();
         foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)

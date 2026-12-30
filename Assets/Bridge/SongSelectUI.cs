@@ -30,9 +30,6 @@ public class SongSelectUI : UIBase
     // The scene the front-end lives in, and so where leaving a song returns to.
     public const string SelectScene = "StartMenu";
 
-    [Tooltip("Every chart the player can pick. Assigned by Tools/Rhythm/Wire Song Flow.")]
-    public BeatmapLibrary library;
-
     [Tooltip("Horizontal gap between neighbouring song nodes on the map.")]
     public float nodeSpacing = 280f;
 
@@ -120,11 +117,13 @@ public class SongSelectUI : UIBase
     // a single stop on the map, and the panel lists what is playable there.
     private void BuildMap()
     {
+        BeatmapLibrary library = SongLibrary.Get();
+
         if (library == null || library.charts.Count == 0)
         {
-            Debug.LogError("SongSelectUI has no BeatmapLibrary, or the library is empty. " +
-                           "Run Tools/Rhythm/Wire Song Flow, and Beatmap/Import All Beatmaps " +
-                           "first if nothing has been imported yet.", this);
+            Debug.LogError($"There are no songs: bundle '{SongLibrary.Bundle}' is missing or its library is " +
+                           "empty. In the Editor run Beatmap/Import All Beatmaps; on a device the build was " +
+                           "made without its bundles.", this);
             return;
         }
 

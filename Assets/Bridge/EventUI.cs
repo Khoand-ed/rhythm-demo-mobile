@@ -41,9 +41,6 @@ public class EventUI : UIBase
     private static readonly Color Done = new Color(0.25f, 0.72f, 0.40f, 1f);
     private static readonly Color Dim = new Color(1f, 1f, 1f, 0.55f);
 
-    [Header("数据 / The charts the stages tab plays")]
-    public BeatmapLibrary library;
-
     [Header("顶栏 / Top bar")]
     public Button backButton;
     public GameObject currencyPill;
@@ -653,15 +650,7 @@ public class EventUI : UIBase
 
     // ------------------------------------------------------------------ lookups
 
-    private SongChart Chart(string stageId)
-    {
-        if (library == null) return null;
-        foreach (SongChart chart in library.charts)
-        {
-            if (chart != null && chart.stageId == stageId) return chart;
-        }
-        return null;
-    }
+    private static SongChart Chart(string stageId) => SongLibrary.Chart(stageId);
 
     private static Sprite Icon(int itemId)
     {

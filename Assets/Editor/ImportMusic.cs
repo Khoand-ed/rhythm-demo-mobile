@@ -84,18 +84,17 @@ namespace Arknights.EditorTools {
         }
 
         /// <summary>
-        /// 资源不在 Resources 里, 只能从AB包加载, 所以装完必须重新打包
-        /// These live outside Resources, so the AssetBundle is the only way the game can reach them -
-        /// a track that is imported but not rebuilt simply will not play.
+        /// 资源不在 Resources 里, 手机只能从AB包加载 / These live outside Resources, so a phone reaches them
+        /// only through the content release. The Editor loads them from the project by bundle name.
         /// </summary>
         private static void OfferBuild() {
             if (EditorUtility.DisplayDialog("Rebuild AssetBundles?",
-                    "The track is in the project, but the game loads music from the AssetBundles.\n\n" +
-                    "Rebuild them now so it actually plays?", "Rebuild", "Later")) {
+                    "The Editor plays the track already. A phone takes its music from the content release.\n\n" +
+                    "Build a new one now? It needs Android as the build target.", "Rebuild", "Later")) {
                 BuildAssetBundles.Build();
             } else {
                 Debug.LogWarning("[ImportMusic] Not rebuilt. Run Arknights/AssetBundles/Build For Active " +
-                                 "Target before the new track will be heard.");
+                                 "Target before a phone can play the new track; an APK build runs it by itself.");
             }
         }
 

@@ -1,206 +1,240 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using Data.Char;
+using Manager;
+using Promuse.Content.Editor;
+using Promuse.Contracts.Content;
 using UnityEditor;
 using UnityEngine;
 
 namespace Arknights.EditorTools {
     /// <summary>
-    /// 构建AB包到StreamingAssets / Builds the game's AssetBundles into StreamingAssets.
+    /// 打一份内容发布 / Builds the content release: every asset with a bundle name, as AssetBundles, with the
+    /// manifest that names them.
     ///
-    /// ABManager expects two things at runtime:
-    ///   1. a "manifest bundle" named after the platform ("Win", "Android", "IOS"), and
-    ///   2. one bundle file per bundle name, e.g. "Prefab/UI".
-    /// BuildPipeline names the manifest bundle after the output folder, so this script renames
-    /// it to the platform name ABManager.SingleABName asks for.
+    /// 三个地方 / Three folders:
+    ///   - ContentBuild/android/raw: Unity's own output, kept so the next build redoes only what changed;
+    ///   - ContentBuild/android/&lt;time&gt;: the release - manifest.json and files/&lt;sha256&gt; - and the last few before it;
+    ///   - Assets/StreamingAssets/content: a copy of it, which the APK carries and the Editor reads.
+    /// None is tracked. The bundles hold music that is not ours to publish.
+    ///
+    /// 内容和代码要对得上 / The manifest records the code hash, so build it from the same commit as the APK
+    /// it is for.
     /// </summary>
     public static class BuildAssetBundles {
-        private const string OutputFolder = "Assets/StreamingAssets";
+        private const string StreamingFolder = "Assets/StreamingAssets";
+        private const string EmbeddedFolder = StreamingFolder + "/" + ContentIndex.FolderName;
+        private const string BuildFolder = "ContentBuild/" + ContentRules.Android;
+        private const string RawFolder = BuildFolder + "/raw";
+        private const string LibraryBundle = "songs/library";
+        private const string OperatorFolder = "Assets/Arknights/Resources/Meta/Char";
+        private const int ReleasesKept = 3;
+
+        private static readonly Regex ReleaseName = new Regex(@"^\d{8}-\d{6}$");
 
         [MenuItem("Arknights/AssetBundles/Build For Active Target", false, 0)]
-        public static void Build() {
-            string[] bundles = AssetDatabase.GetAllAssetBundleNames();
-            if (bundles.Length == 0) {
-                Debug.LogError("[BuildAssetBundles] No AssetBundle names are assigned to any asset, so there is " +
-                               "nothing to build. Assign bundle names first - see SETUP.md.");
-                return;
+        private static void BuildFromMenu() {
+            if (Application.isPlaying) { Debug.LogError("Exit Play Mode first."); return; }
+
+            Build();
+        }
+
+        /// <summary>False when no release was built; the console says why, and the one before it is still in place.</summary>
+        public static bool Build() {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android) {
+                Debug.LogError("[BuildAssetBundles] Switch the build target to Android first: a release is built for " +
+                               "Android only, and the code hash in it is read for the active target.");
+                return false;
             }
 
-            BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-            string platformName = GetPlatformBundleName(target);
-            if (platformName == null) {
-                Debug.LogError($"[BuildAssetBundles] ABManager has no bundle path for build target '{target}'. " +
-                               "Switch to Windows, Android or iOS before building.");
-                return;
+            string[] names = ContentBundles();
+            string[] invalid = names.Where(name => !ContentNames.IsValid(name)).ToArray();
+            if (invalid.Length > 0) {
+                Debug.LogError("[BuildAssetBundles] These cannot be bundle names; use only a-z, 0-9, '_', '-', '.' and '/': " +
+                               string.Join(", ", invalid));
+                return false;
             }
 
-            Directory.CreateDirectory(OutputFolder);
-            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
-                OutputFolder, BuildAssetBundleOptions.None, target);
-            if (manifest == null) {
-                Debug.LogError("[BuildAssetBundles] BuildPipeline.BuildAssetBundles failed - see the console above.");
-                return;
+            if (!names.Contains(LibraryBundle)) {
+                Debug.LogError($"[BuildAssetBundles] No asset is in '{LibraryBundle}', so the game would have no songs. " +
+                               "Run Beatmap/Import All Beatmaps.");
+                return false;
             }
 
-            RenameManifestBundle(platformName);
-            WriteBundleList();
-            AssetDatabase.Refresh();
-            Debug.Log($"[BuildAssetBundles] Built {bundles.Length} bundle(s) into {OutputFolder}/ " +
-                      $"with manifest bundle '{platformName}'.");
+            // 菜单音乐不在仓库 / The menu music is not in the repository, so a fresh clone has none to build.
+            if (!names.Any(name => name.StartsWith("audio/music/"))) {
+                Debug.LogWarning("[BuildAssetBundles] No menu music on this machine (Assets/Arknights/Audio): this " +
+                                 "release has none, and neither will a phone that takes it.");
+            }
 
-            if (UsesPersistentDataPath(target)) DeployToPersistentDataPath(platformName);
+            try {
+                ContentManifest header = Header();
+                if (header == null) return false;
+
+                Directory.CreateDirectory(RawFolder);
+                AssetBundleManifest built = BuildPipeline.BuildAssetBundles(
+                    RawFolder,
+                    // 只打列出来的 / Named one by one: "every assigned name" also takes in a package's own.
+                    names.Select(name => new AssetBundleBuild {
+                        assetBundleName = name,
+                        assetNames = AssetDatabase.GetAssetPathsFromAssetBundle(name),
+                    }).ToArray(),
+                    // LZ4 分块 / Compressed in chunks (LZ4), so opening a bundle reads its header and loading an
+                    // asset reads that asset. The default, LZMA, unpacks the whole bundle into memory first - and
+                    // a song's bundle is opened once to see that it is there and again to play it. StrictMode
+                    // fails the build on an error it would otherwise only log.
+                    BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode,
+                    BuildTarget.Android);
+                if (built == null) {
+                    Debug.LogError("[BuildAssetBundles] BuildPipeline.BuildAssetBundles failed - see the console above.");
+                    return false;
+                }
+
+                string release = $"{BuildFolder}/{DateTime.UtcNow:yyyyMMdd-HHmmss}";
+                ContentManifest manifest = ContentReleaseWriter.Write(release, header, names.Select(
+                    name => new ContentReleaseWriter.Bundle(name, $"{RawFolder}/{name}", built.GetAllDependencies(name))));
+
+                Embed(release, manifest);
+                ContentIndex.Reload();
+                AssetDatabase.Refresh();
+                RemoveOldReleases();
+
+                Debug.Log($"[BuildAssetBundles] Built {manifest.Files.Count} bundle(s), {manifest.Charts.Count} chart(s), " +
+                          $"{ContentDiff.TotalBytes(manifest) / 1024f / 1024f:0.0} MB for code {manifest.CodeHash.Substring(0, 12)}.\n" +
+                          $"  Release:  {Path.GetFullPath(release)}\n  Embedded: {EmbeddedFolder}\n" +
+                          string.Join("\n", manifest.Files.Select(file => $"  {file.Sha256.Substring(0, 12)}  {file.Size,10}  {file.Name}")));
+                return true;
+            } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is InvalidOperationException) {
+                Debug.LogError($"[BuildAssetBundles] No release: {e.Message}");
+                return false;
+            }
         }
 
         /// <summary>
-        /// 打包清单 / Writes BundleInstaller's list beside the bundles: a stamp, then every bundle file
-        /// a device must copy out of the build into persistentDataPath. The stamp changes on every
-        /// build, so a phone updated to a new build copies again even when no file name changed.
+        /// The bundle names on the project's own assets. A package may assign names too - URP does, to
+        /// shaders nothing on Android loads - and those are not content.
         /// </summary>
-        private static void WriteBundleList() {
-            var lines = new List<string> { "# built " + System.DateTime.UtcNow.ToString("o") };
+        private static string[] ContentBundles() =>
+            AssetDatabase.GetAllAssetBundleNames()
+                .Where(name => AssetDatabase.GetAssetPathsFromAssetBundle(name).Any(path => path.StartsWith("Assets/")))
+                .OrderBy(name => name, StringComparer.Ordinal).ToArray();
 
-            foreach (string file in Directory.GetFiles(OutputFolder, "*", SearchOption.AllDirectories)) {
-                if (file.EndsWith(".meta") || file.EndsWith(".manifest")) continue;
+        /// <summary>The manifest but for its files; null, having said why, when the project is not fit to release.</summary>
+        private static ContentManifest Header() {
+            var charts = new List<ContentChart>();
+            var stale = new List<string>();
 
-                string relative = file.Substring(OutputFolder.Length).TrimStart('/', '\\').Replace('\\', '/');
-                if (relative == Manager.BundleInstaller.ListFile) continue;
-                lines.Add(relative);
+            foreach (string path in AssetDatabase.GetAssetPathsFromAssetBundle(LibraryBundle)) {
+                SongChart chart = AssetDatabase.LoadAssetAtPath<SongChart>(path);
+                if (chart == null) continue;
+
+                // 谱面要是最新的 / A chart imported before its JSON was last edited plays the old notes, and
+                // the server, which reads the JSON, refuses every run on it.
+                string json = Path.ChangeExtension(path, ".json");
+                if (!File.Exists(json) || ContentHash.OfText(File.ReadAllBytes(json)) != chart.sourceHash) stale.Add(path);
+
+                charts.Add(new ContentChart(chart.stageId, chart.sourceHash));
             }
 
-            File.WriteAllText(Path.Combine(OutputFolder, Manager.BundleInstaller.ListFile), string.Join("\n", lines) + "\n");
-            Debug.Log($"[BuildAssetBundles] Listed {lines.Count - 1} file(s) in {Manager.BundleInstaller.ListFile} " +
-                      "for a device to install on its first launch.");
+            if (stale.Count > 0) {
+                Debug.LogError("[BuildAssetBundles] Not imported from the JSON beside them as it is now; run " +
+                               "Beatmap/Import All Beatmaps: " + string.Join(", ", stale));
+                return null;
+            }
+
+            List<OperatorRules> operators = AssetDatabase.FindAssets("t:CharMeta", new[] { OperatorFolder })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<CharMeta>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Select(meta => meta.RulesAt(1)).ToList();
+
+            return new ContentManifest(ContentRules.CurrentFormat, ContentRules.Android, Application.unityVersion,
+                                       CodeHash.ForProject(), RulesetFingerprint.ComputeOperators(operators),
+                                       DateTimeOffset.UtcNow, null, Array.Empty<ContentFile>(), charts);
         }
 
         /// <summary>
-        /// Android/iOS下 ABManager 读的是 persistentDataPath, 不是 StreamingAssets
-        /// Under UNITY_ANDROID / UNITY_IOS, ABManager.ABPath resolves to
-        /// Application.persistentDataPath, so bundles built into StreamingAssets are invisible to
-        /// Play mode. Copy them across, otherwise nothing you build is ever loaded in the Editor.
+        /// Puts the release where the APK and the Editor take it from, the way a phone installs one: the new
+        /// files beside the old, the manifest last. A copy that fails leaves the release before it in place.
         /// </summary>
-        private static bool UsesPersistentDataPath(BuildTarget target) {
-            return target == BuildTarget.Android || target == BuildTarget.iOS;
-        }
+        private static void Embed(string release, ContentManifest manifest) {
+            // 开着的包删不掉 / A bundle still open from Play Mode keeps its file locked on Windows.
+            AssetBundle.UnloadAllAssetBundles(false);
+            RemoveOldLayout();
 
-        private static void DeployToPersistentDataPath(string platformName) {
-            string destRoot = Application.persistentDataPath;
-            Directory.CreateDirectory(destRoot);
-
-            int copied = 0;
-            foreach (string source in Directory.GetFiles(OutputFolder, "*", SearchOption.AllDirectories)) {
-                if (source.EndsWith(".meta")) continue;
-                string relative = source.Substring(OutputFolder.Length).TrimStart('/', '\\');
-                string dest = Path.Combine(destRoot, relative);
-                Directory.CreateDirectory(Path.GetDirectoryName(dest));
-                File.Copy(source, dest, true);
-                copied++;
+            foreach (ContentFile file in ContentDiff.Plan(manifest, f => ContentIndex.IsHeld(EmbeddedFolder, f)).Download) {
+                if (!ContentInstall.Save(ContentIndex.PathIn(EmbeddedFolder, file), File.ReadAllBytes(ContentIndex.PathIn(release, file)))) {
+                    throw new IOException($"'{file.Name}' could not be copied to {EmbeddedFolder}.");
+                }
             }
 
-            Debug.Log($"[BuildAssetBundles] Copied {copied} file(s) to {destRoot}\n" +
-                      $"  ABManager will look for the manifest bundle at: {destRoot}/{platformName}");
+            if (!ContentInstall.Commit(EmbeddedFolder, manifest, File.ReadAllBytes($"{release}/{ContentIndex.ManifestFile}"))) {
+                throw new IOException($"the release could not be put in {EmbeddedFolder}.");
+            }
         }
 
         /// <summary>
-        /// 只复制, 不重新构建 / Copies the bundles across without rebuilding them.
-        ///
-        /// persistentDataPath is AppData/LocalLow/&lt;companyName&gt;/&lt;productName&gt;, so renaming either
-        /// in Player Settings silently orphans an earlier deploy: the bundles are still on disk under
-        /// the old name and ABManager now looks under the new one, and every bundled asset - all of
-        /// the music included - goes missing with only a "未找到路径" warning to show for it. Run this
-        /// after any rename, rather than a full rebuild the project may not be set up for.
+        /// 旧布局不能再进包 / What this tool built up to 1.3 lies loose in StreamingAssets, and the APK would
+        /// carry it - some 16 MB - beside the release. Only the files its own list names, with what Unity
+        /// wrote next to each.
         /// </summary>
-        [MenuItem("Arknights/AssetBundles/Deploy To Persistent Data Path", false, 3)]
-        public static void Deploy() {
-            BuildTarget target = EditorUserBuildSettings.activeBuildTarget;
-            string platformName = GetPlatformBundleName(target);
-            if (platformName == null) {
-                Debug.LogError($"[BuildAssetBundles] ABManager has no bundle path for build target '{target}'. " +
-                               "Switch to Windows, Android or iOS first.");
-                return;
+        private static void RemoveOldLayout() {
+            string list = $"{StreamingFolder}/bundles.txt";
+            if (!File.Exists(list)) return;
+
+            var folders = new HashSet<string>();
+            foreach (string raw in File.ReadAllLines(list).Append("bundles.txt")) {
+                string relative = raw.Trim();
+                if (relative.Length == 0 || relative.StartsWith("#") || relative.Contains("..") || Path.IsPathRooted(relative)) continue;
+
+                foreach (string suffix in new[] { "", ".meta", ".manifest", ".manifest.meta" }) {
+                    string path = $"{StreamingFolder}/{relative}{suffix}";
+                    if (File.Exists(path)) File.Delete(path);
+                }
+                for (string at = Path.GetDirectoryName(relative); !string.IsNullOrEmpty(at); at = Path.GetDirectoryName(at)) folders.Add(at);
             }
 
-            if (!UsesPersistentDataPath(target)) {
-                Debug.Log($"[BuildAssetBundles] {target} reads bundles straight out of {OutputFolder}, " +
-                          "so there is nothing to deploy.");
-                return;
-            }
+            foreach (string folder in folders.OrderByDescending(f => f.Length)) {
+                string path = $"{StreamingFolder}/{folder}";
+                if (!Directory.Exists(path) || Directory.GetFileSystemEntries(path).Length > 0) continue;
 
-            if (!Directory.Exists(OutputFolder)) {
-                Debug.LogError($"[BuildAssetBundles] {OutputFolder} does not exist - build the bundles first.");
-                return;
+                Directory.Delete(path);
+                File.Delete(path + ".meta");
             }
-
-            DeployToPersistentDataPath(platformName);
         }
 
         /// <summary>
-        /// persistentDataPath 藏在 AppData/LocalLow 下面, 不好找 / That folder is hard to find by hand.
+        /// Keeps the last few releases. Only folders named the way this tool names them, and one that will not
+        /// go is no reason to call the new release a failure.
         /// </summary>
+        private static void RemoveOldReleases() {
+            foreach (string folder in Directory.GetDirectories(BuildFolder)
+                         .Where(path => ReleaseName.IsMatch(Path.GetFileName(path)))
+                         .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).Skip(ReleasesKept)) {
+                try {
+                    Directory.Delete(folder, true);
+                } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+                    Debug.LogWarning($"[BuildAssetBundles] Could not delete the old release {folder}: {e.Message}");
+                }
+            }
+        }
+
         [MenuItem("Arknights/AssetBundles/Reveal Bundle Folder", false, 2)]
         public static void RevealBundleFolder() {
-            string path = UsesPersistentDataPath(EditorUserBuildSettings.activeBuildTarget)
-                ? Application.persistentDataPath
-                : Path.GetFullPath(OutputFolder);
-            Directory.CreateDirectory(path);
+            string path = Path.GetFullPath(Directory.Exists(BuildFolder) ? BuildFolder : ".");
             EditorUtility.RevealInFinder(path);
-            Debug.Log("[BuildAssetBundles] Bundle folder for the active target: " + path);
+            Debug.Log("[BuildAssetBundles] Releases are in " + path);
         }
 
         /// <summary>
-        /// 列出已分配的AB包名 / Reports which bundle names exist and which the game actually asks for.
+        /// 列出已分配的AB包名 / Which bundles the next release would hold, and what is in each.
         /// </summary>
         [MenuItem("Arknights/AssetBundles/List Assigned Bundle Names", false, 1)]
         public static void ListBundles() {
-            string[] assigned = AssetDatabase.GetAllAssetBundleNames();
-            var required = new List<string> {
-                "Prefab/UI", "Prefab/Game",
-                "Meta/Char", "Meta/Monster", "Meta/Dungeon", "Meta/Item",
-                "Sprite/Char", "Sprite/Item",
-                "Audio/Music/Login", "Audio/Music/Game", "Audio/Music/Shop",
-                "Data/Shop", "Data/User"
-            };
-
-            var assignedSet = new HashSet<string>(assigned);
-            var missing = required.FindAll(r => !assignedSet.Contains(r));
-
-            Debug.Log($"[BuildAssetBundles] {assigned.Length} bundle name(s) assigned: " +
-                      (assigned.Length == 0 ? "(none)" : string.Join(", ", assigned)));
-            if (missing.Count > 0)
-                Debug.LogWarning($"[BuildAssetBundles] Bundles the game loads but that are not assigned: " +
-                                 string.Join(", ", missing));
-        }
-
-        /// <summary>
-        /// 与ABManager.SingleABName保持一致 / Must match ABManager.SingleABName.
-        /// </summary>
-        private static string GetPlatformBundleName(BuildTarget target) {
-            switch (target) {
-                case BuildTarget.StandaloneWindows:
-                case BuildTarget.StandaloneWindows64:
-                    return "Win";
-                case BuildTarget.Android:
-                    return "Android";
-                case BuildTarget.iOS:
-                    return "IOS";
-                default:
-                    return null;
-            }
-        }
-
-        /// <summary>
-        /// BuildPipeline以输出目录命名总包, 这里改成ABManager期望的平台名
-        /// BuildPipeline names the manifest bundle after the output directory; rename it.
-        /// </summary>
-        private static void RenameManifestBundle(string platformName) {
-            string builtName = Path.GetFileName(OutputFolder); // "StreamingAssets"
-            if (builtName == platformName) return;
-
-            foreach (string suffix in new[] { "", ".manifest" }) {
-                string from = Path.Combine(OutputFolder, builtName + suffix);
-                string to = Path.Combine(OutputFolder, platformName + suffix);
-                if (!File.Exists(from)) continue;
-                if (File.Exists(to)) File.Delete(to);
-                File.Move(from, to);
-            }
+            string[] names = ContentBundles();
+            Debug.Log($"[BuildAssetBundles] {names.Length} bundle(s) in the next release:\n" +
+                      string.Join("\n", names.Select(name => $"  {name}: {string.Join(", ", AssetDatabase.GetAssetPathsFromAssetBundle(name))}")));
         }
     }
 }

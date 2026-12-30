@@ -273,6 +273,16 @@ public class CharSelectUI : UIBase
             return;
         }
 
+        // 先看有没有歌 / Asked before the run is opened. The server charges the Sanity as it opens one and
+        // has no way to give it back, so a song this device cannot play must be found out here.
+        if (!Asset.InBundle(chart.audioBundle, chart.audioAsset))
+        {
+            Debug.LogError($"[CharSelectUI] {chart.name}: no '{chart.audioAsset}' in bundle '{chart.audioBundle}'.");
+            CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK,
+                                   "This song's audio is not on this device, so it cannot be played.");
+            return;
+        }
+
         leaving = true;
 
         // 练习不开局 / Practice opens no run: it costs nothing and counts for nothing, so there is

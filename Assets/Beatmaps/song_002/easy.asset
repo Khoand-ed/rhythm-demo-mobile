@@ -16,9 +16,11 @@ MonoBehaviour:
   songId: song_002
   songName: All I Wanted
   author: HungDepZai
+  sourceHash: a9d603580da40c1270d2538ab643badc95808631f8f2f0694f8cbc45133947ed
   cover: {fileID: 0}
-  demoClip: {fileID: 0}
-  clip: {fileID: 8300000, guid: 03e906264cfdb7640822725ec104bad9, type: 3}
+  audioBundle: songs/song_002/audio
+  audioAsset: main
+  demoAsset: 
   offset: 0
   difficulty: 4
   bpm: 143.958

@@ -8,7 +8,7 @@ using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Builds the SongSelectUI prefab, points it at the beatmap library, hooks the
+// Builds the SongSelectUI prefab, hooks the
 // home screen's Operation tile to the mode select screen (whose STORY card opens
 // the song list), and puts Back and Retry on the results screen - everything the
 // front-end needs to reach the rhythm scene and to come back out of it.
@@ -121,10 +121,6 @@ public class SongSelectUISetup
         BuildTopBar(rootRect);
         BuildLeaderboardPanel(rootRect);
         BuildInfoPanel(rootRect);
-
-        // Assigned before saving, so the prefab ships already pointing at the
-        // library rather than needing a second pass over the asset.
-        root.GetComponent<SongSelectUI>().library = FindLibrary();
 
         Directory.CreateDirectory(Path.GetDirectoryName(PrefabPath));
         PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
@@ -1015,26 +1011,6 @@ public class SongSelectUISetup
         return added.Count > 0 ? "added " + string.Join(", ", added)
              : assigned ? "references reconnected"
              : "results screen already had everything";
-    }
-
-    private static BeatmapLibrary FindLibrary()
-    {
-        string[] guids = AssetDatabase.FindAssets("t:BeatmapLibrary");
-
-        if (guids.Length == 0)
-        {
-            Debug.LogWarning("No BeatmapLibrary asset in the project, so the map will be empty. " +
-                             "Run Beatmap/Import All Beatmaps first.");
-            return null;
-        }
-
-        if (guids.Length > 1)
-        {
-            Debug.LogWarning($"{guids.Length} BeatmapLibrary assets found; using the first. " +
-                             "Assign the right one on the SongSelectUI prefab if that is wrong.");
-        }
-
-        return AssetDatabase.LoadAssetAtPath<BeatmapLibrary>(AssetDatabase.GUIDToAssetPath(guids[0]));
     }
 
     // ------------------------------------------------------------- helpers

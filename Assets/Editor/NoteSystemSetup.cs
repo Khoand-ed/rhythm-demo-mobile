@@ -318,6 +318,10 @@ public class NoteSystemSetup
         }
 
         EditorSceneManager.MarkSceneDirty(spawner.gameObject.scene);
+        // The scene names no song of its own, so the report uses the one the scene would play by itself.
+        GameManager game = Object.FindAnyObjectByType<GameManager>(FindObjectsInactive.Include);
+        if (spawner.chart == null && game != null) spawner.chart = SongLibrary.Chart(game.fallbackStageId);
+
         ReportTravelTimes(spawner, spawner.chart != null ? spawner.chart.noteSpeed : 0f);
     }
 
