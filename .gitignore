@@ -111,6 +111,9 @@ InitTestScene*.unity*
 /[Aa]ssets/StreamingAssets/
 /[Aa]ssets/StreamingAssets.meta
 
+# Content releases - the same menu. They hold music that is not ours to publish: never track them.
+/ContentBuild/
+
 # Imported music - reinstall with Arknights/Audio/Set * Music...
 /[Aa]ssets/[Aa]rknights/[Aa]udio/
 /[Aa]ssets/[Aa]rknights/[Aa]udio.meta

@@ -26,6 +26,7 @@ import sys
 # tracked predates its ignore rule.
 SHOULD_NOT_BE_TRACKED = [
     "Library/*", "Temp/*", "Obj/*", "obj/*", "Build/*", "Builds/*", "Logs/*",
+    "ContentBuild/*", "Assets/StreamingAssets/*",
     "UserSettings/*", "MemoryCaptures/*", "Recordings/*",
     "*.csproj", "*.unityproj", "*.sln", "*.slnx", "*.suo", "*.user", "*.userprefs",
     "*.pidb", "*.booproj", "*.svd", "*.pdb", "*.mdb", "*.opendb", "*.VC.db",

@@ -9,8 +9,8 @@ namespace Tools {
     /// with no bundle built. The names are the ones in the .meta files, which the build reads too, so
     /// what loads here is what the build would put in that bundle.
     ///
-    /// 比AB包先问 / Asked before ABManager. Bundles deployed to persistentDataPath stay there after the
-    /// project moves on, and would otherwise hide the asset as it is now.
+    /// 比AB包先问 / Asked before ABManager. The last release built stays in StreamingAssets after the project
+    /// moves on, and would otherwise hide the asset as it is now.
     ///
     /// 关掉才测真包 / On by default. The menu Arknights/AssetBundles/Editor Uses Built Bundles turns it
     /// off, to play against the bundles as built.

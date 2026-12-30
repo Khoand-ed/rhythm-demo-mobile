@@ -60,7 +60,7 @@ namespace Tools {
         private static void ReportMissing(string bundleName, string assetName) {
             Debug.LogError(
                 $"[Asset] 资源缺失 / Missing asset '{assetName}' from bundle '{bundleName}'.\n" +
-                $"  Looked in AssetBundle: {ABManager.Inst().ABPath}{bundleName}\n" +
+                $"  Looked in AssetBundle: '{bundleName}' of {(ContentIndex.Current != null ? "the release in " : "no release; none in ")}{ContentIndex.Folder}\n" +
                 $"  Then in Resources:     {ResourcePath(bundleName, assetName)}\n" +
                 $"  Game assets are not part of this repository - see SETUP.md for how to build the " +
                 $"AssetBundles and place them in the path above.");

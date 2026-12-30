@@ -7,8 +7,8 @@ using UnityEngine;
 
 /// <summary>
 /// 安卓开发包 / Builds a development APK for a phone, in the one order that works:
-///   1. the AssetBundles for Android into StreamingAssets, with the list BundleInstaller copies out of
-///      the APK on the first launch (otherwise a phone has no songs and no music),
+///   1. the content release - the AssetBundles and their manifest - into StreamingAssets, which
+///      BundleInstaller copies out of the APK on the first launch (otherwise a phone has no songs and no music),
 ///   2. the player, a Development build - the only kind allowed to call the dev API over plain HTTP
 ///      (Player Settings: insecureHttpOption = development builds only).
 ///

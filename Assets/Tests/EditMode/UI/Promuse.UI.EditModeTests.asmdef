@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "Arknights",
+        "Promuse.Net",
         "Xlua.Core",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",
