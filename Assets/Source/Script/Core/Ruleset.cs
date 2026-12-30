@@ -400,22 +400,88 @@ public static class RulesetFingerprint
             Line(text, "op.feverModifier", Bits(op.feverModifier));
             Line(text, "op.maxHp", Int(op.maxHp));
 
-            PassiveRules passive = op.passive ?? new PassiveRules();
-            Line(text, "op.passive", passive.IsNone ? "none" : passive.type);
-
-            // 按名字排 / Sorted by name, so the order a passive happens to write its numbers in
-            // is not part of the identity of the rules.
-            List<RuleParam> sorted = new List<RuleParam>();
-            if (!passive.IsNone && passive.parameters != null) sorted.AddRange(passive.parameters);
-            sorted.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
-
-            for (int i = 0; i < sorted.Count; i++)
-            {
-                Line(text, "op.passive." + sorted[i].name, Bits(sorted[i].value));
-            }
+            Passive(text, "op.passive", op.passive);
         }
 
         return Fnv1a64(text.ToString()).ToString("x16", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// 全部干员一个哈希 / Every operator's rules in one hash: what a content release carries as its
+    /// operators hash, and what the server computes again over its own ruleset.json before it takes
+    /// the release. A release whose CharMetas said anything the server does not hold would have every
+    /// run with that operator refused as RULESET_MISMATCH; this lets the server say so once, at
+    /// upload, instead.
+    ///
+    /// Where <see cref="Compute"/> hashes one operator as one run plays it, this hashes what each
+    /// operator IS - its level-1 values, rarity, growth and passive - for all of them, in id order so
+    /// the order of the list is no part of it. The global tuning is left out on purpose: it lives in
+    /// the gameplay scene and the Tuning assets, which ship inside the APK and never in a release.
+    /// </summary>
+    public static string ComputeOperators(IEnumerable<OperatorRules> operators)
+    {
+        List<OperatorRules> list = new List<OperatorRules>();
+        if (operators != null)
+        {
+            foreach (OperatorRules op in operators)
+            {
+                if (op != null) list.Add(op);
+            }
+        }
+
+        // 稳定排序 / Array.Sort is not stable, so a tie (one id twice, which RulesetParityTests forbids)
+        // falls back to the order given: the same list always hashes the same.
+        int[] order = new int[list.Count];
+        for (int i = 0; i < order.Length; i++) order[i] = i;
+
+        System.Array.Sort(order, (a, b) =>
+        {
+            int byId = string.CompareOrdinal(list[a].id, list[b].id);
+            return byId != 0 ? byId : a.CompareTo(b);
+        });
+
+        StringBuilder text = new StringBuilder(64 + 256 * list.Count);
+        text.Append("promuse-operators/1\n");
+
+        for (int i = 0; i < order.Length; i++)
+        {
+            OperatorRules op = list[order[i]];
+            string id = op.id ?? "";
+
+            Line(text, "op", id);
+            Line(text, id + ".scoreModifier", Bits(op.scoreModifier));
+            Line(text, id + ".feverModifier", Bits(op.feverModifier));
+            Line(text, id + ".maxHp", Int(op.maxHp));
+            Line(text, id + ".rarity", Int(op.rarity));
+            Line(text, id + ".maxHpPerLevel", Int(op.maxHpPerLevel));
+            Line(text, id + ".scorePerLevel", Int(op.scorePerLevel));
+            Line(text, id + ".feverPerLevel", Int(op.feverPerLevel));
+            Passive(text, id + ".passive", op.passive);
+        }
+
+        return Fnv1a64(text.ToString()).ToString("x16", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// The passive's type, then its numbers under <paramref name="key"/>. Compute's fingerprints are
+    /// pinned on both sides (RhythmSharedFormatTests, SharedDataTests), which is what holds these
+    /// lines to exactly what Compute wrote before ComputeOperators shared them.
+    /// </summary>
+    private static void Passive(StringBuilder text, string key, PassiveRules passive)
+    {
+        passive = passive ?? new PassiveRules();
+        Line(text, key, passive.IsNone ? "none" : passive.type);
+
+        // 按名字排 / Sorted by name, so the order a passive happens to write its numbers in
+        // is not part of the identity of the rules.
+        List<RuleParam> sorted = new List<RuleParam>();
+        if (!passive.IsNone && passive.parameters != null) sorted.AddRange(passive.parameters);
+        sorted.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+
+        for (int i = 0; i < sorted.Count; i++)
+        {
+            Line(text, key + "." + sorted[i].name, Bits(sorted[i].value));
+        }
     }
 
     private static void Line(StringBuilder text, string key, string value)

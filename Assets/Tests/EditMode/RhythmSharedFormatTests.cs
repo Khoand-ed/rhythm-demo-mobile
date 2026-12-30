@@ -41,6 +41,15 @@ public class RhythmSharedFormatTests
     }
 
     [Test]
+    public void OperatorsHash_OfTheShippedRules_IsTheOneTheServerComputes()
+    {
+        // 内容包带着它 / A content release carries this, and the server recomputes it from its own
+        // ruleset.json before it takes the release - so the two runtimes must agree to the bit.
+        Assert.AreEqual("14b5a2b22f09b630", RulesetFingerprint.ComputeOperators(ShippedRuleset().operators),
+                        "server/tests SharedDataTests.ShippedOperatorsHash pins the same value");
+    }
+
+    [Test]
     public void Rolls_FromASeed_AreTheServersBitForBit()
     {
         RunState run = new RunState { seed = 42 };

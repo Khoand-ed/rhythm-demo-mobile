@@ -181,6 +181,77 @@ public class SharedDataTests
         Assert.Equal(before, RulesetFingerprint.Compute(rules, echo));
     }
 
+    // ------------------------------------------------------- operators hash
+
+    /// <summary>
+    /// Every operator in the shipped ruleset. Pinned on the Unity side too (RhythmSharedFormatTests),
+    /// and RulesetParityTests holds the CharMetas to the same value: a content release carries it,
+    /// and the server recomputes it from this file before it takes the release.
+    /// </summary>
+    public const string ShippedOperatorsHash = "14b5a2b22f09b630";
+
+    [Fact]
+    public void The_operators_hash_of_the_shipped_rules_is_the_one_unity_computes()
+    {
+        Assert.Equal(ShippedOperatorsHash, RulesetFingerprint.ComputeOperators(Fixtures.Ruleset().operators));
+    }
+
+    [Fact]
+    public void The_operators_hash_does_not_depend_on_the_order_of_the_list()
+    {
+        List<OperatorRules> operators = Fixtures.Ruleset().operators;
+        string before = RulesetFingerprint.ComputeOperators(operators);
+
+        operators.Reverse();
+        Assert.Equal(before, RulesetFingerprint.ComputeOperators(operators));
+
+        operators[0].passive.parameters.Reverse();
+        Assert.Equal(before, RulesetFingerprint.ComputeOperators(operators));
+    }
+
+    [Fact]
+    public void Every_operator_field_is_part_of_the_operators_hash()
+    {
+        var changes = new List<Action<OperatorRules>>
+        {
+            op => op.id = "SOMEONE",
+            op => op.scoreModifier += 0.001f,
+            op => op.feverModifier += 0.001f,
+            op => op.maxHp += 1,
+            op => op.rarity += 1,
+            op => op.maxHpPerLevel += 1,
+            op => op.scorePerLevel += 1,
+            op => op.feverPerLevel += 1,
+            op => op.passive.type = "NoSuchPassive",
+            op => op.passive.parameters[0].value += 1,
+            op => op.passive.parameters.Add(new RuleParam("extra", 1)),
+        };
+
+        string shipped = RulesetFingerprint.ComputeOperators(Fixtures.Ruleset().operators);
+
+        for (int i = 0; i < changes.Count; i++)
+        {
+            List<OperatorRules> operators = Fixtures.Ruleset().operators;
+            changes[i](operators.Single(o => o.id == "AMIYA"));
+
+            Assert.True(shipped != RulesetFingerprint.ComputeOperators(operators), $"change #{i} left the hash as it was");
+        }
+    }
+
+    [Fact]
+    public void An_operator_more_or_less_is_a_different_roster()
+    {
+        List<OperatorRules> operators = Fixtures.Ruleset().operators;
+        string shipped = RulesetFingerprint.ComputeOperators(operators);
+
+        Assert.NotEqual(shipped, RulesetFingerprint.ComputeOperators(operators.Skip(1)));
+        Assert.NotEqual(shipped, RulesetFingerprint.ComputeOperators(operators.Append(new OperatorRules { id = "NEW" })));
+
+        // Nothing to hash still hashes: the empty roster is a value, and nulls are skipped, not thrown on.
+        Assert.Equal(RulesetFingerprint.ComputeOperators([]), RulesetFingerprint.ComputeOperators(null!));
+        Assert.Equal(shipped, RulesetFingerprint.ComputeOperators(operators.Append(null!)));
+    }
+
     // ----------------------------------------------------------- the run RNG
 
     [Fact]
