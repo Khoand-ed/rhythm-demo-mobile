@@ -61,5 +61,10 @@ jobs:
       - name: Item catalog
         run: python ci/check_items.py
 
+      # A song still referenced by a scene or a Resources prefab is built into the APK a
+      # second time, beside its bundle, and nothing on screen looks wrong.
+      - name: Bundled content stays out of the player
+        run: python ci/check_content_refs.py
+
       - name: Repo hygiene
         run: python ci/check_repo_hygiene.py

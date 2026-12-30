@@ -76,17 +76,18 @@ has other `Image` types in scope.
 
 ## Checks
 
-Run before pushing. All five are stdlib Python, no dependencies:
+Run before pushing. All six are stdlib Python, no dependencies:
 
 ```bash
 python ci/check_meta.py              # missing/orphan .meta, duplicate GUIDs
 python ci/check_beatmaps.py --all --strict
 python ci/check_stories.py --strict  # story scripts parse, carry line ids, name real backgrounds
 python ci/check_items.py             # server/data/items.json matches the ItemMetas
+python ci/check_content_refs.py      # nothing with a bundle name is also built into the player
 python ci/check_repo_hygiene.py      # stray build output, LFS integrity, conflict markers
 ```
 
-`.github/workflows/project-checks.yml` runs the same five on every PR — no Unity
+`.github/workflows/project-checks.yml` runs the same six on every PR — no Unity
 licence, no secrets. `.github/workflows/unity-tests.yml` compiles the Unity project's
 C#: on each push to main, each PR from this repository, weekly and by hand, it opens
 the project in Unity and runs every EditMode test assembly, not only Rhythm.Core's.

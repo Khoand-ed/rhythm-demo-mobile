@@ -730,6 +730,7 @@ python ci/check_meta.py              # every asset has a .meta, no orphans, no d
 python ci/check_beatmaps.py --all --strict
 python ci/check_stories.py --strict  # every story script parses, has line ids, names real backgrounds
 python ci/check_items.py             # server/data/items.json matches the ItemMetas
+python ci/check_content_refs.py      # nothing with a bundle name is also built into the player
 python ci/check_repo_hygiene.py      # stray build output, LFS integrity, conflict markers
 ```
 
@@ -737,7 +738,7 @@ A missing or duplicated `.meta` is the classic way a Unity repository breaks: Un
 regenerates it with a fresh GUID and every prefab that referenced the old one
 silently loses its link, surfacing days later as "Missing (Mono Script)".
 
-`.github/workflows/project-checks.yml` runs all five on every pull request. It needs
+`.github/workflows/project-checks.yml` runs all six on every pull request. It needs
 no Unity licence and no secrets.
 
 ---
