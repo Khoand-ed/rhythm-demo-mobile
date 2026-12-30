@@ -227,6 +227,25 @@ Home's three top-left icons open them, and the admin page has a tab for each:
 - **Sign-in** - one square per server day, in order, starting over each month. `default` holds 31
   squares; a month (`2026-11`) can have its own table, and falls back to the default without one.
 
+### Content releases
+
+The songs, charts and music a device downloads (`Arknights/AssetBundles/Build For Active Target`
+builds one). The admin page's **Content** tab lists the releases uploaded to this server:
+
+- **Seal** checks one: every file is here, its charts and operators are the ones this server judges
+  by, and it carries every chart the campaign or a running event plays.
+- **Activate** makes a sealed release live for the build of the game it was made for - its code hash.
+  Each build has its own, so an older APK keeps its release when a newer one gets another. To go
+  back, activate the older release again.
+- **Retire build** stops serving a build nobody uses any more, so its last release is no longer
+  compared with the server.
+- A warning at the top names a live release that no longer matches the server, after a deploy that
+  changed a chart or an operator. Its players' runs are refused until a new release is live.
+
+The files are kept in `server/src/Promuse.Api/App_Data/content/` (gitignored; `Content:Directory`
+moves it), not in the database. The game does not ask for a release yet: it plays from the one in
+its APK.
+
 Every item field on the admin page - mail attachments, sign-in squares, event rewards and shop,
 campaign drops - is a picker reading `1 · Orundum`. The names come from `server/data/items.json`,
 which `Arknights/Depot/Export Item Catalog` writes from the game's ItemMetas: run it after adding or

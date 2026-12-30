@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Promuse.Contracts.Content;
 using Promuse.Contracts.Items;
 using Promuse.Scoring.Rules;
 
@@ -37,9 +38,12 @@ public sealed class GameData
 
     private static readonly JsonSerializerOptions ItemJson = new(JsonSerializerDefaults.Web);
 
-    private GameData(Ruleset rules, Dictionary<string, ScoringChart> charts, IReadOnlyList<CatalogItem> items, string root)
+    private GameData(Ruleset rules, Dictionary<string, ScoringChart> charts, Dictionary<string, string> chartHashes,
+                     IReadOnlyList<CatalogItem> items, string root)
     {
         Rules = rules;
+        ChartHashes = chartHashes;
+        OperatorsHash = RulesetFingerprint.ComputeOperators(rules.operators);
         this.charts = charts;
         Items = items;
         Root = root;
@@ -49,6 +53,12 @@ public sealed class GameData
 
     /// <summary>Every item the game knows, by id.</summary>
     public IReadOnlyList<CatalogItem> Items { get; }
+
+    /// <summary>ContentHash.OfText of each chart's JSON, by stage id: what a content release has to carry too.</summary>
+    public IReadOnlyDictionary<string, string> ChartHashes { get; }
+
+    /// <summary>Every operator's rules in one hash, as a content release carries it.</summary>
+    public string OperatorsHash { get; }
 
     public string Root { get; }
 
@@ -63,6 +73,7 @@ public sealed class GameData
         Ruleset rules = RulesetLoader.Load(rulesPath);
 
         var charts = new Dictionary<string, ScoringChart>(StringComparer.Ordinal);
+        var chartHashes = new Dictionary<string, string>(StringComparer.Ordinal);
         string chartDir = Path.Combine(root, "charts");
 
         if (Directory.Exists(chartDir))
@@ -77,6 +88,8 @@ public sealed class GameData
                     throw new InvalidDataException(
                         $"Two charts claim stage '{chart.StageId}'; the second is {file}.");
                 }
+
+                chartHashes[chart.StageId] = ContentHash.OfText(File.ReadAllBytes(file));
 
                 if (chart.SkippedNotes > 0)
                 {
@@ -93,7 +106,7 @@ public sealed class GameData
             "Game data loaded from {Root}: ruleset v{Version} with {Operators} operator(s), {Charts} chart(s) [{Stages}], {Items} item(s).",
             root, rules.version, rules.operators.Count, charts.Count, string.Join(", ", charts.Keys.Order()), items.Count);
 
-        return new GameData(rules, charts, items, root);
+        return new GameData(rules, charts, chartHashes, items, root);
     }
 
     private sealed record ItemFile(List<ItemEntry>? Items);

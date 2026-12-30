@@ -93,6 +93,10 @@ public class PromuseDbContext(DbContextOptions<PromuseDbContext> options) : DbCo
 
     public DbSet<ManufactureStation> ManufactureStations => Set<ManufactureStation>();
 
+    public DbSet<ContentRelease> ContentReleases => Set<ContentRelease>();
+
+    public DbSet<ContentActivation> ContentActivations => Set<ContentActivation>();
+
     /// <summary>Hands every story correction its revision - see <see cref="StoryLinePatch"/>.</summary>
     public const string StoryPatchRevisions = "story_patch_revisions";
 
@@ -754,6 +758,47 @@ public class PromuseDbContext(DbContextOptions<PromuseDbContext> options) : DbCo
                 CreatedAt = new DateTimeOffset(2026, 10, 11, 0, 0, 0, TimeSpan.Zero),
                 Note = "Initial config",
             });
+        });
+
+        modelBuilder.Entity<ContentRelease>(entity =>
+        {
+            entity.ToTable("content_releases");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Platform).HasMaxLength(16);
+            entity.Property(r => r.ManifestSha256).HasMaxLength(64);
+            entity.Property(r => r.CodeHash).HasMaxLength(64);
+            entity.Property(r => r.Manifest).HasColumnType("jsonb").IsRequired();
+
+            // 同一份清单是同一个发布 / The same manifest is the same release, however often it is registered.
+            entity.HasIndex(r => new { r.Platform, r.ManifestSha256 }).IsUnique();
+            entity.HasIndex(r => r.CreatedAt);
+
+            entity.HasOne<Account>().WithMany()
+                  .HasForeignKey(r => r.CreatedBy).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<ContentActivation>(entity =>
+        {
+            entity.ToTable("content_activations");
+            entity.HasKey(a => a.Version);
+
+            // Not generated, as in remote_config_versions: the API writes current + 1, and the key
+            // refuses the second of two administrators who read the same current.
+            entity.Property(a => a.Version).ValueGeneratedNever();
+            entity.Property(a => a.Platform).HasMaxLength(16);
+            entity.Property(a => a.CodeHash).HasMaxLength(64);
+            entity.Property(a => a.Note).HasMaxLength(200);
+
+            // What every device asks on every launch: the newest row for its code hash.
+            entity.HasIndex(a => new { a.Platform, a.CodeHash, a.Version }).IsDescending(false, false, true);
+
+            entity.ToTable(t => t.HasCheckConstraint("ck_content_activations_positive", "version > 0"));
+
+            // Restrict: a release that was ever live is part of the history.
+            entity.HasOne<ContentRelease>().WithMany()
+                  .HasForeignKey(a => a.ReleaseId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<Account>().WithMany()
+                  .HasForeignKey(a => a.ActivatedBy).OnDelete(DeleteBehavior.SetNull);
         });
 
         modelBuilder.Entity<GachaBanner>(entity =>

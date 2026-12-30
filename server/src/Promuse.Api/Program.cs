@@ -22,6 +22,7 @@ using Promuse.Api.Notices;
 using Promuse.Api.SignIn;
 using Promuse.Api.Campaign;
 using Promuse.Api.Characters;
+using Promuse.Api.Content;
 using Promuse.Api.Manufacture;
 using Microsoft.Extensions.Options;
 using OpenTelemetry.Metrics;
@@ -158,6 +159,12 @@ builder.Services.AddScoped<ICampaignClearListener>(sp => sp.GetRequiredService<B
 builder.Services.AddScoped<PlayerLevels>();
 builder.Services.AddOptions<NoticeOptions>().Bind(builder.Configuration.GetSection(NoticeOptions.SectionName));
 
+// 下载内容 / Content releases: the files a device downloads instead of finding them in its APK.
+builder.Services.AddOptions<ContentOptions>().Bind(builder.Configuration.GetSection(ContentOptions.SectionName));
+builder.Services.AddSingleton<ContentStore>();
+builder.Services.AddScoped<ContentService>();
+builder.Services.AddHostedService<ContentStartupCheck>();
+
 // 过期的幂等记录 / Idempotency records past their 24 hours, deleted every hour. The filter already
 // ignores an expired one; this keeps the table from holding every key ever sent. Not run by
 // `--migrate`, which exits before the host starts.
@@ -241,6 +248,18 @@ builder.Services.AddRateLimiter(options =>
             factory: _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = permitPerMinute,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+            }));
+
+    int contentPerMinute = builder.Configuration.GetValue("RateLimit:ContentPermitPerMinute", 600);
+
+    options.AddPolicy(RateLimitPolicies.Content, http =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = contentPerMinute,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
             }));
@@ -359,6 +378,7 @@ app.MapNoticeEndpoints();
 app.MapSignInEndpoints();
 app.MapCampaignEndpoints();
 app.MapManufactureEndpoints();
+app.MapContentEndpoints();
 
 
 app.Run();

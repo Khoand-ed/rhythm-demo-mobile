@@ -232,6 +232,12 @@ namespace Promuse.Contracts
         /// </summary>
         public const string FeatureDisabled = "FEATURE_DISABLED";
 
+        /// <summary>No content release by that id. An administrator's error; a device never sees it.</summary>
+        public const string ContentReleaseNotFound = "CONTENT_RELEASE_NOT_FOUND";
+
+        /// <summary>The content release has not passed the server's checks, so it cannot go live.</summary>
+        public const string ContentNotSealed = "CONTENT_NOT_SEALED";
+
         /// <summary>The caller is signed in but is not an administrator.</summary>
         public const string Forbidden = "FORBIDDEN";
 

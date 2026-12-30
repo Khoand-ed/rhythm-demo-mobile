@@ -77,6 +77,8 @@ services:
       # its own user: a fresh volume takes the ownership of the folder it covers, and a folder the
       # image does not have would come up owned by root and refuse every upload.
       - banners:/app/App_Data/banners
+      # 下载内容 / The content releases' bundles, the same way.
+      - content:/app/App_Data/content
     networks:
       default:
       edge:
@@ -97,3 +99,4 @@ networks:
 volumes:
   db:
   banners:
+  content:

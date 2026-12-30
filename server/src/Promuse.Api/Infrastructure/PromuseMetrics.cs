@@ -34,6 +34,8 @@ public sealed class PromuseMetrics
     private readonly Counter<long> _manufactureCollected;
     private readonly Counter<long> _manufactureUpgrades;
     private readonly Counter<long> _manufactureBlueprints;
+    private readonly Counter<long> _contentChecks;
+    private readonly Counter<long> _contentCompatibility;
 
     public PromuseMetrics(IMeterFactory meters)
     {
@@ -63,6 +65,10 @@ public sealed class PromuseMetrics
             "Manufacture stations raised, by station and the level reached.");
         _manufactureBlueprints = meter.CreateCounter<long>("promuse.manufacture.blueprints_granted", "{blueprint}",
             "Manufacture blueprints handed out, by item and how: a stage's first clear, or the backfill for a stage cleared before.");
+        _contentChecks = meter.CreateCounter<long>("promuse.content.checks", "{request}",
+            "Devices asking which content release is theirs, by the answer.");
+        _contentCompatibility = meter.CreateCounter<long>("promuse.content.compatibility", "{check}",
+            "The live content releases compared with this server as it started, by whether they agree.");
     }
 
     /// <summary>
@@ -101,6 +107,16 @@ public sealed class PromuseMetrics
         foreach (string reason in new[] { "maintenance", "client_outdated" })
         {
             _liveOpsRefusals.Add(0, new KeyValuePair<string, object?>("reason", reason));
+        }
+
+        foreach (string result in new[] { "up_to_date", "update", "no_release" })
+        {
+            _contentChecks.Add(0, new KeyValuePair<string, object?>("result", result));
+        }
+
+        foreach (string result in new[] { "match", "mismatch" })
+        {
+            _contentCompatibility.Add(0, new KeyValuePair<string, object?>("result", result));
         }
     }
 
@@ -167,6 +183,15 @@ public sealed class PromuseMetrics
         _manufactureBlueprints.Add(1,
             new KeyValuePair<string, object?>("item", itemId),
             new KeyValuePair<string, object?>("path", path));
+
+    // ------------------------------------------------------------- content
+
+    /// <param name="result">up_to_date, update or no_release.</param>
+    public void ContentChecked(string result) =>
+        _contentChecks.Add(1, new KeyValuePair<string, object?>("result", result));
+
+    public void ContentCompared(bool match) =>
+        _contentCompatibility.Add(1, new KeyValuePair<string, object?>("result", match ? "match" : "mismatch"));
 
     // ---------------------------------------------------------- the plumbing
 
