@@ -49,10 +49,8 @@ XLua, Spine and DOTween under `Assets/Plugins/`.
 ## First run
 
 1. Open the project in Unity 6000.5.1f1. First import takes several minutes.
-2. **File → Build Settings → Android → Switch Platform.** This matters beyond
-   building: `ABManager` compiles per platform, so on Windows it looks for an
-   AssetBundle named `Win` inside `StreamingAssets/`, while on Android it looks
-   for `Android` in `persistentDataPath`. Android is the project's target.
+2. **File → Build Settings → Android → Switch Platform.** Android is the project's
+   target, and the only one its AssetBundles are built for.
 3. **Start the backend.** The game no longer has an offline login - accounts live
    on the server, and without it the login screen will say it cannot connect.
 
@@ -437,8 +435,19 @@ builds with the placeholders. To build without it, run `Remove Local Character A
 ### You do not need to build AssetBundles to run the game
 
 `Asset.Load` falls back to `Resources`, and every UI prefab is committed under
-`Assets/Arknights/Resources/Prefab/UI/`. Bundles are only needed for the audio
-above and for device builds.
+`Assets/Arknights/Resources/Prefab/UI/`. The songs, their charts and the menu music are
+not under `Resources`: each carries a bundle name, and the Editor loads it from the
+project by that name with nothing built.
+
+A phone gets them from a **content release**: `Arknights/AssetBundles/Build For Active
+Target`, which `Arknights/Build/Android Development APK` runs by itself. It writes
+
+- `ContentBuild/android/<time>/`: `manifest.json`, and each bundle as `files/<sha256>`;
+- a copy in `Assets/StreamingAssets/content/`, which the APK carries. The first launch
+  copies it to the phone.
+
+Neither is tracked. To play against the built bundles in the Editor, tick
+`Arknights/AssetBundles/Editor Uses Built Bundles`.
 
 ### Which server the game talks to
 
@@ -747,7 +756,7 @@ no Unity licence and no secrets.
 
 | | |
 |---|---|
-| Renaming the product or company in Player Settings | `persistentDataPath` is derived from them, so the deployed AssetBundles are orphaned and all audio disappears. Run `Arknights/AssetBundles/Deploy To Persistent Data Path` afterwards |
+| Renaming the product or company in Player Settings | `persistentDataPath` is derived from them, so what the Editor saved - the session, the settings files - is left behind under the old name |
 | Editing Lua under `Assets/Arknights/Resources/LuaScripts/` | Takes effect immediately in the Editor (it reads from disk first); a device reads the copy built into the player, so rebuild the player before testing on a phone |
 | Setting `excludePlatforms` on `Arknights.asmdef` | Drops the entire front-end from the Android build. The game will not run on a device |
 | Moving a `.cs` without its `.meta` | Breaks every reference to it. Move both, or move it inside Unity |
