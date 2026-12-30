@@ -142,6 +142,43 @@ public class RulesetParityTests
         }
     }
 
+    [Test]
+    public void OperatorsHash_OfTheCharMetas_IsTheJsons()
+    {
+        // 内容包的值 / What a content release will carry for its operators, computed from the
+        // CharMetas the way the field test above reads them, against what the server computes from
+        // the JSON. The field test names the field that differs; this one proves the hash covers
+        // exactly the fields both sides hold.
+        string[] assets = AssetDatabase.FindAssets("t:ScriptableObject", new[] { CharMetaFolder })
+            .Select(guid => AssetDatabase.GUIDToAssetPath(guid))
+            .Where(p => p.EndsWith(".asset"))
+            .ToArray();
+
+        List<OperatorRules> metas = new List<OperatorRules>();
+        foreach (string path in assets)
+        {
+            SerializedObject meta = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path));
+            float score = meta.FindProperty("scoreModifier").floatValue;
+            float feverGain = meta.FindProperty("feverModifier").floatValue;
+
+            // CharMeta.RulesAt(1), read without naming CharMeta: the same fallbacks GameManager plays.
+            metas.Add(new OperatorRules
+            {
+                id = Path.GetFileNameWithoutExtension(path),
+                scoreModifier = score > 0f ? score : 1f,
+                feverModifier = feverGain > 0f ? feverGain : 1f,
+                maxHp = Mathf.Max(0, meta.FindProperty("maxHp").intValue),
+                rarity = meta.FindProperty("rarity").intValue,
+                maxHpPerLevel = meta.FindProperty("maxHpPerLevel").intValue,
+                scorePerLevel = meta.FindProperty("scorePerLevel").intValue,
+                feverPerLevel = meta.FindProperty("feverPerLevel").intValue,
+                passive = PassiveRules.From((PassiveSO)meta.FindProperty("passive").objectReferenceValue),
+            });
+        }
+
+        Assert.AreEqual(RulesetFingerprint.ComputeOperators(Json().operators), RulesetFingerprint.ComputeOperators(metas));
+    }
+
     private static void AssertSame<T>(T unity, T json, string section)
     {
         foreach (System.Reflection.FieldInfo field in typeof(T).GetFields())
