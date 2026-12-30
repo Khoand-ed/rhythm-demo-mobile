@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.IO;
+using Promuse.Contracts.Content;
 using Tools;
 using UnityEngine;
 
@@ -89,9 +90,17 @@ namespace Manager {
 
         /// <summary>
         /// 加载AB包
+        ///
+        /// 名字先归一 / Names are put in <see cref="ContentNames"/>' form first. Callers write
+        /// "Audio/Music/Home" while Unity names every bundle, and every dependency it reports, in
+        /// lower case. Keyed as written, a bundle reached both ways was opened twice, and the second
+        /// open fails.
         /// </summary>
         /// <returns></returns>
         public AssetBundle LoadAssetBundle(string abName) {
+            if (string.IsNullOrWhiteSpace(abName)) return null;
+            abName = ContentNames.Normalize(abName).TrimEnd('/');
+
             //要加载依赖项，要先获取依赖，要获取依赖，先加载到总的构建清单
 
             //先判断总包是否加载过
@@ -121,6 +130,11 @@ namespace Manager {
             if (manifest == null) {
                 //从总包里加载构建清单
                 manifest = single.LoadAsset<AssetBundleManifest>("AssetBundleManifest");
+                if (manifest == null) {
+                    Debug.LogError($"[ABManager] 总包里没有清单 / '{SingleABName}' at {ABPath} holds no " +
+                                   "AssetBundleManifest, so no bundle can be loaded from it.");
+                    return null;
+                }
             }
 
             //获取要加载AB包的依赖项
@@ -134,7 +148,14 @@ namespace Manager {
 
                 //判断是否加载过
                 if (!loadedDic.ContainsKey(depABName)) {
+                    // 失败的不记 / A failure is not remembered: a null kept here would stop every later
+                    // attempt, and UnloadAll would throw on it.
                     AssetBundle depAB = AssetBundle.LoadFromFile(ABPath + depABName);
+                    if (depAB == null) {
+                        Debug.LogError($"[ABManager] 依赖加载失败 / '{abName}' needs '{depABName}', which could " +
+                                       "not be loaded.");
+                        continue;
+                    }
                     loadedDic.Add(depABName, depAB);
                 }
             }
@@ -150,7 +171,7 @@ namespace Manager {
                     ab = AssetBundle.LoadFromFile(ABPath + abName);
                     //Debug.Log("加载了 " + abName + " 包");
                     //将加载进来的AB包添加到字典中
-                    loadedDic.Add(abName, ab);
+                    if (ab != null) loadedDic.Add(abName, ab);
                 }
             }
             return ab;
@@ -161,6 +182,9 @@ namespace Manager {
         /// 卸载AB包
         /// </summary>
         public void UnloadAssetBundle(string abName, bool unloadAllObjects = false) {
+            if (string.IsNullOrWhiteSpace(abName)) return;
+            abName = ContentNames.Normalize(abName).TrimEnd('/');
+
             //是否加载了
             AssetBundle ab = null;
             if (loadedDic.TryGetValue(abName, out ab)) {
