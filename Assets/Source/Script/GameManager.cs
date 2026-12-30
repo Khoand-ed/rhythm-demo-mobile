@@ -185,8 +185,8 @@ public class GameManager : MonoBehaviour, IRunJudgeListener
     // path and when the scene is missing its spawner, chart or tuning.
     private RunJudge runJudge;
 
-    // 这首歌的音频 / The song's audio, out of its own bundle for as long as this scene is up. Null on the
-    // legacy path, and with no chart or Conductor to play it.
+    // 这首歌的音频 / The song's audio, out of its own bundle for as long as this scene is up. Null with no
+    // chart or Conductor to play it.
     private BundleAudio songAudio;
 
     // The song time of the frame being judged, for the views the listener moves.
@@ -300,6 +300,10 @@ public class GameManager : MonoBehaviour, IRunJudgeListener
         if (useLegacyNoteHolders)
         {
             state.totalNotes = FindObjectsByType<NoteObject>().Length;
+
+            // The holders in the scene are this stage's notes; its audio is not in the scene any more.
+            SongChart legacy = SongLibrary.Chart(fallbackStageId);
+            StartCoroutine(legacy != null ? LoadSongAudio(legacy) : LeaveUnplayed("THIS SONG IS MISSING"));
         }
         else
         {
@@ -440,7 +444,7 @@ void Update()
     /// <summary>The song can be started: its audio is decoded and on the AudioSource.</summary>
     public bool AudioReady
     {
-        get { return useLegacyNoteHolders || audioOnSource; }
+        get { return audioOnSource; }
     }
 
     // 挂上了才算 / Set once the clip is on the AudioSource, not when the loader says Ready: this coroutine
@@ -457,7 +461,8 @@ void Update()
 
         if (songAudio.State == BundleAudio.LoadState.Ready)
         {
-            if (Conductor.instance.theMusic != null) Conductor.instance.theMusic.clip = songAudio.Clip;
+            if (theMusic != null) theMusic.clip = songAudio.Clip;
+            if (Conductor.instance != null && Conductor.instance.theMusic != null) Conductor.instance.theMusic.clip = songAudio.Clip;
             audioOnSource = true;
             yield break;
         }
