@@ -38,6 +38,15 @@ def rel(path):
     return path.relative_to(ROOT).as_posix()
 
 
+def bundle_of(asset, bundles):
+    """Its own bundle name, or that of the nearest folder above it: Unity applies a folder's to all in it."""
+    while asset != ASSETS and asset != ROOT:
+        if asset in bundles:
+            return bundles[asset]
+        asset = asset.parent
+    return None
+
+
 def main():
     by_guid, bundles = {}, {}
 
@@ -68,12 +77,13 @@ def main():
     while queue:
         asset = queue.popleft()
 
-        if asset in bundles:
+        bundle = bundle_of(asset, bundles)
+        if bundle:
             path, step = [], asset
             while step is not None:
                 path.append(rel(step))
                 step = came_from[step]
-            problems.append((bundles[asset], list(reversed(path))))
+            problems.append((bundle, list(reversed(path))))
             continue
 
         if asset.suffix.lower() not in TEXT or not asset.is_file():
