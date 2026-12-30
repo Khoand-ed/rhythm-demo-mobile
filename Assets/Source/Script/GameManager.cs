@@ -435,8 +435,12 @@ void Update()
     /// <summary>The song can be started: its audio is decoded and on the AudioSource.</summary>
     public bool AudioReady
     {
-        get { return useLegacyNoteHolders || (songAudio != null && songAudio.State == BundleAudio.LoadState.Ready); }
+        get { return useLegacyNoteHolders || audioOnSource; }
     }
+
+    // 挂上了才算 / Set once the clip is on the AudioSource, not when the loader says Ready: this coroutine
+    // hears of that a frame later, and a song begun in that frame would run in silence.
+    private bool audioOnSource;
 
     /// <summary>The song's audio will not come. This scene says so and leaves by itself.</summary>
     public bool AudioFailed { get; private set; }
@@ -449,6 +453,7 @@ void Update()
         if (songAudio.State == BundleAudio.LoadState.Ready)
         {
             if (Conductor.instance.theMusic != null) Conductor.instance.theMusic.clip = songAudio.Clip;
+            audioOnSource = true;
             yield break;
         }
 
