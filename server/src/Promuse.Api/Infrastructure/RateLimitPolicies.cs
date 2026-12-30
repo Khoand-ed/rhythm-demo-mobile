@@ -9,4 +9,10 @@ public static class RateLimitPolicies
     /// password while doing it.
     /// </summary>
     public const string Auth = "auth";
+
+    /// <summary>
+    /// The one anonymous question every launch asks, answered from the database. Far looser than
+    /// <see cref="Auth"/>: a class of testers behind one address opens the game at once.
+    /// </summary>
+    public const string Content = "content";
 }

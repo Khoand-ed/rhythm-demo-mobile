@@ -145,6 +145,118 @@ namespace Promuse.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Promuse.Persistence.Entities.ContentActivation", b =>
+                {
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<DateTimeOffset>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<Guid?>("ActivatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("activated_by");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("note");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("platform");
+
+                    b.Property<Guid>("ReleaseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("release_id");
+
+                    b.HasKey("Version")
+                        .HasName("pk_content_activations");
+
+                    b.HasIndex("ActivatedBy")
+                        .HasDatabaseName("ix_content_activations_activated_by");
+
+                    b.HasIndex("ReleaseId")
+                        .HasDatabaseName("ix_content_activations_release_id");
+
+                    b.HasIndex("Platform", "CodeHash", "Version")
+                        .IsDescending(false, false, true)
+                        .HasDatabaseName("ix_content_activations_platform_code_hash_version");
+
+                    b.ToTable("content_activations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_content_activations_positive", "version > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Promuse.Persistence.Entities.ContentRelease", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Manifest")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("manifest");
+
+                    b.Property<string>("ManifestSha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("manifest_sha256");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("platform");
+
+                    b.Property<DateTimeOffset?>("SealedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sealed_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_content_releases");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_content_releases_created_at");
+
+                    b.HasIndex("CreatedBy")
+                        .HasDatabaseName("ix_content_releases_created_by");
+
+                    b.HasIndex("Platform", "ManifestSha256")
+                        .IsUnique()
+                        .HasDatabaseName("ix_content_releases_platform_manifest_sha256");
+
+                    b.ToTable("content_releases", (string)null);
+                });
+
             modelBuilder.Entity("Promuse.Persistence.Entities.EventCheckIn", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -2293,6 +2405,31 @@ namespace Promuse.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_campaign_clears_players_account_id");
+                });
+
+            modelBuilder.Entity("Promuse.Persistence.Entities.ContentActivation", b =>
+                {
+                    b.HasOne("Promuse.Persistence.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("ActivatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_content_activations_accounts_activated_by");
+
+                    b.HasOne("Promuse.Persistence.Entities.ContentRelease", null)
+                        .WithMany()
+                        .HasForeignKey("ReleaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_content_activations_content_releases_release_id");
+                });
+
+            modelBuilder.Entity("Promuse.Persistence.Entities.ContentRelease", b =>
+                {
+                    b.HasOne("Promuse.Persistence.Entities.Account", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_content_releases_accounts_created_by");
                 });
 
             modelBuilder.Entity("Promuse.Persistence.Entities.EventCheckIn", b =>

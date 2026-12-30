@@ -271,6 +271,17 @@ public static class ApiProblems
         Create(412, ErrorCodes.StateConflict, "Config has moved on",
             $"Someone saved the config first; it is now at version {currentVersion}. Reload it and make the change again.");
 
+    public static ApiProblem ContentReleaseNotFound() =>
+        Create(404, ErrorCodes.ContentReleaseNotFound, "No such content release", "That release has not been registered here.");
+
+    public static ApiProblem ContentNotSealed() =>
+        Create(409, ErrorCodes.ContentNotSealed, "Release is not sealed",
+            "Seal the release first: that is when the server checks its files, charts and operators.");
+
+    public static ApiProblem ContentConflict(int currentVersion) =>
+        Create(412, ErrorCodes.StateConflict, "Content has moved on",
+            $"Someone changed the live content first; it is now at version {currentVersion}. Reload and decide again.");
+
     public static ApiProblem Forbidden() =>
         Create(403, ErrorCodes.Forbidden, "Not allowed",
             "This needs an administrator account.");

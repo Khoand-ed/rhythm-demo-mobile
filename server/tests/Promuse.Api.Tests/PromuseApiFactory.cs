@@ -54,6 +54,8 @@ public sealed class PromuseApiFactory : WebApplicationFactory<Program>, IAsyncLi
         // Uploaded banners go to a folder of this run's own, never into the source tree.
         builder.UseSetting("Notices:BannerDirectory",
             Path.Combine(Path.GetTempPath(), "promuse-test-banners-" + Guid.NewGuid().ToString("N")));
+        builder.UseSetting("Content:Directory",
+            Path.Combine(Path.GetTempPath(), "promuse-test-content-" + Guid.NewGuid().ToString("N")));
     }
 
     // 显式实现 / Explicit, because xunit v2's IAsyncLifetime.DisposeAsync returns

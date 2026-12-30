@@ -20,7 +20,9 @@ namespace Promuse.Api.LiveOps;
 ///
 /// 哪些路不拦 / Never gated: the config itself (a client has to be able to learn why it is being
 /// refused), health checks, the admin API and page. Sign-in is gated by version but not by
-/// maintenance, because an administrator has to be able to sign in to turn maintenance off.
+/// maintenance, because an administrator has to be able to sign in to turn maintenance off. So is asking
+/// for the live content, so devices are up to date when the game reopens; the content files are never
+/// gated, being what a CDN would hand to anyone.
 /// </summary>
 public sealed class LiveOpsGate(RequestDelegate next)
 {
@@ -47,7 +49,7 @@ public sealed class LiveOpsGate(RequestDelegate next)
 
         MaintenanceWindow maintenance = config.Document.Maintenance;
 
-        if (maintenance.Enabled && !path.StartsWithSegments("/v1/auth")
+        if (maintenance.Enabled && !path.StartsWithSegments("/v1/auth") && !path.StartsWithSegments("/v1/content")
             && !await RemoteConfigService.IsAdminAsync(db, http.User, ct))
         {
             if (maintenance.EndsAt is { } end && end > DateTimeOffset.UtcNow)
@@ -69,7 +71,8 @@ public sealed class LiveOpsGate(RequestDelegate next)
         || path.StartsWithSegments("/health")
         || path.StartsWithSegments("/v1/config")
         || path.StartsWithSegments("/v1/admin")
-        || path.StartsWithSegments("/admin");
+        || path.StartsWithSegments("/admin")
+        || path.StartsWithSegments("/content");
 }
 
 /// <summary>
