@@ -1,0 +1,2145 @@
+fileFormatVersion: 2
+guid: 544a2916e73659549bd0b6d59dfa36ee
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3087015760965416929
+    second: UI_Promuse_OrbRing_Outer_0
+  - first:
+      213: -3201762066100079636
+    second: UI_Promuse_OrbRing_Outer_1
+  - first:
+      213: -4630991367927408405
+    second: UI_Promuse_OrbRing_Outer_2
+  - first:
+      213: 8666530581611937172
+    second: UI_Promuse_OrbRing_Outer_3
+  - first:
+      213: 724840391310187717
+    second: UI_Promuse_OrbRing_Outer_4
+  - first:
+      213: 9031510908544660742
+    second: UI_Promuse_OrbRing_Outer_5
+  - first:
+      213: -5035403249530493845
+    second: UI_Promuse_OrbRing_Outer_6
+  - first:
+      213: -3089548830281263646
+    second: UI_Promuse_OrbRing_Outer_7
+  - first:
+      213: -1887321888277768158
+    second: UI_Promuse_OrbRing_Outer_8
+  - first:
+      213: 4490605897412868302
+    second: UI_Promuse_OrbRing_Outer_9
+  - first:
+      213: 4205359480222063644
+    second: UI_Promuse_OrbRing_Outer_10
+  - first:
+      213: -7707196247985490764
+    second: UI_Promuse_OrbRing_Outer_11
+  - first:
+      213: -1596894690263893022
+    second: UI_Promuse_OrbRing_Outer_12
+  - first:
+      213: 2927436666086253039
+    second: UI_Promuse_OrbRing_Outer_13
+  - first:
+      213: -6383962714717622917
+    second: UI_Promuse_OrbRing_Outer_14
+  - first:
+      213: -5510588585656408782
+    second: UI_Promuse_OrbRing_Outer_15
+  - first:
+      213: -3957332801293806392
+    second: UI_Promuse_OrbRing_Outer_16
+  - first:
+      213: 4850475190417591693
+    second: UI_Promuse_OrbRing_Outer_17
+  - first:
+      213: 9170032308075314771
+    second: UI_Promuse_OrbRing_Outer_18
+  - first:
+      213: 8417649320991527246
+    second: UI_Promuse_OrbRing_Outer_19
+  - first:
+      213: -6451583049717353640
+    second: UI_Promuse_OrbRing_Outer_20
+  - first:
+      213: 6257678634956316984
+    second: UI_Promuse_OrbRing_Outer_21
+  - first:
+      213: 6262315915123900779
+    second: UI_Promuse_OrbRing_Outer_22
+  - first:
+      213: -1164987385095072531
+    second: UI_Promuse_OrbRing_Outer_23
+  - first:
+      213: 3130172968258199839
+    second: UI_Promuse_OrbRing_Outer_24
+  - first:
+      213: 7860842262687627804
+    second: UI_Promuse_OrbRing_Outer_25
+  - first:
+      213: -5951277534675857329
+    second: UI_Promuse_OrbRing_Outer_26
+  - first:
+      213: 8667278365119811746
+    second: UI_Promuse_OrbRing_Outer_27
+  - first:
+      213: -6697528355374011621
+    second: UI_Promuse_OrbRing_Outer_28
+  - first:
+      213: -2499469876219262721
+    second: UI_Promuse_OrbRing_Outer_29
+  - first:
+      213: -3974787194459422426
+    second: UI_Promuse_OrbRing_Outer_30
+  - first:
+      213: 6455165924944096925
+    second: UI_Promuse_OrbRing_Outer_31
+  - first:
+      213: 3325815682729543636
+    second: UI_Promuse_OrbRing_Outer_32
+  - first:
+      213: -6657182886963753505
+    second: UI_Promuse_OrbRing_Outer_33
+  - first:
+      213: -7215967787244488531
+    second: UI_Promuse_OrbRing_Outer_34
+  - first:
+      213: -3795467783161240422
+    second: UI_Promuse_OrbRing_Outer_35
+  - first:
+      213: -4965744637513992008
+    second: UI_Promuse_OrbRing_Outer_36
+  - first:
+      213: -4924612389570068631
+    second: UI_Promuse_OrbRing_Outer_37
+  - first:
+      213: 9106003445873429697
+    second: UI_Promuse_OrbRing_Outer_38
+  - first:
+      213: 8150886607924352886
+    second: UI_Promuse_OrbRing_Outer_39
+  - first:
+      213: 4642243693679557699
+    second: UI_Promuse_OrbRing_Outer_40
+  - first:
+      213: -1260259610458199803
+    second: UI_Promuse_OrbRing_Outer_41
+  - first:
+      213: 8686558303261490139
+    second: UI_Promuse_OrbRing_Outer_42
+  - first:
+      213: 3928582495187079521
+    second: UI_Promuse_OrbRing_Outer_43
+  - first:
+      213: 2652592302620528096
+    second: UI_Promuse_OrbRing_Outer_44
+  - first:
+      213: 2631326326637616077
+    second: UI_Promuse_OrbRing_Outer_45
+  - first:
+      213: -7423205563290075759
+    second: UI_Promuse_OrbRing_Outer_46
+  - first:
+      213: -83869136702670902
+    second: UI_Promuse_OrbRing_Outer_47
+  - first:
+      213: 6299563494804218686
+    second: UI_Promuse_OrbRing_Outer_48
+  - first:
+      213: -6905854704144525400
+    second: UI_Promuse_OrbRing_Outer_49
+  - first:
+      213: -2281585206926415119
+    second: UI_Promuse_OrbRing_Outer_50
+  - first:
+      213: -8307756503814847063
+    second: UI_Promuse_OrbRing_Outer_51
+  - first:
+      213: -1381330845969540023
+    second: UI_Promuse_OrbRing_Outer_52
+  - first:
+      213: -7481403469827043237
+    second: UI_Promuse_OrbRing_Outer_53
+  - first:
+      213: 3443596454452435486
+    second: UI_Promuse_OrbRing_Outer_54
+  - first:
+      213: 785276157043533381
+    second: UI_Promuse_OrbRing_Outer_55
+  - first:
+      213: -4862511013166948657
+    second: UI_Promuse_OrbRing_Outer_56
+  - first:
+      213: 3169178213723466779
+    second: UI_Promuse_OrbRing_Outer_57
+  - first:
+      213: 4959645833459617061
+    second: UI_Promuse_OrbRing_Outer_58
+  - first:
+      213: 8394212817133896095
+    second: UI_Promuse_OrbRing_Outer_59
+  - first:
+      213: -1029128732801529818
+    second: UI_Promuse_OrbRing_Outer_60
+  - first:
+      213: 7749557850094710901
+    second: UI_Promuse_OrbRing_Outer_61
+  - first:
+      213: 8885110891439443123
+    second: UI_Promuse_OrbRing_Outer_62
+  - first:
+      213: -2433791639524660509
+    second: UI_Promuse_OrbRing_Outer_63
+  - first:
+      213: -3941273790414808656
+    second: UI_Promuse_OrbRing_Outer_64
+  - first:
+      213: -5878652586439191594
+    second: UI_Promuse_OrbRing_Outer_65
+  - first:
+      213: -7054605590578306402
+    second: UI_Promuse_OrbRing_Outer_66
+  - first:
+      213: 12133503387093491
+    second: UI_Promuse_OrbRing_Outer_67
+  - first:
+      213: -2559512604005228975
+    second: UI_Promuse_OrbRing_Outer_68
+  - first:
+      213: 7936830390552720116
+    second: UI_Promuse_OrbRing_Outer_69
+  - first:
+      213: 8976958587451075288
+    second: UI_Promuse_OrbRing_Outer_70
+  - first:
+      213: 3215688447723575656
+    second: UI_Promuse_OrbRing_Outer_71
+  - first:
+      213: 5086398960474533622
+    second: UI_Promuse_OrbRing_Outer_72
+  - first:
+      213: -1857026108559187857
+    second: UI_Promuse_OrbRing_Outer_73
+  - first:
+      213: -1735038743488788342
+    second: UI_Promuse_OrbRing_Outer_74
+  - first:
+      213: -4264589643306392232
+    second: UI_Promuse_OrbRing_Outer_75
+  - first:
+      213: -4141418143802244532
+    second: UI_Promuse_OrbRing_Outer_76
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_0
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 818
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e730689a7847da20800000000000000
+      internalID: 3087015760965416929
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_1
+      rect:
+        serializedVersion: 2
+        x: 396
+        y: 818
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce3b8c25d5e0193d0800000000000000
+      internalID: -3201762066100079636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_2
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 811
+        width: 37
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: be859cc03e96bbfb0800000000000000
+      internalID: -4630991367927408405
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_3
+      rect:
+        serializedVersion: 2
+        x: 468
+        y: 824
+        width: 13
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 49df90095a3b54870800000000000000
+      internalID: 8666530581611937172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_4
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 818
+        width: 18
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5cc16eade762f0a00800000000000000
+      internalID: 724840391310187717
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_5
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 812
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 605bed0025f565d70800000000000000
+      internalID: 9031510908544660742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_6
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 802
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6423ea5c67ae1ab0800000000000000
+      internalID: -5035403249530493845
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_7
+      rect:
+        serializedVersion: 2
+        x: 349
+        y: 812
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2e59cde35b7bf15d0800000000000000
+      internalID: -3089548830281263646
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_8
+      rect:
+        serializedVersion: 2
+        x: 369
+        y: 812
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2285268fdb2eec5e0800000000000000
+      internalID: -1887321888277768158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_9
+      rect:
+        serializedVersion: 2
+        x: 539
+        y: 812
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec8719d7546d15e30800000000000000
+      internalID: 4490605897412868302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_10
+      rect:
+        serializedVersion: 2
+        x: 562
+        y: 802
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1c15739a207c5a30800000000000000
+      internalID: 4205359480222063644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_11
+      rect:
+        serializedVersion: 2
+        x: 294
+        y: 788
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b4f990d8d98a0590800000000000000
+      internalID: -7707196247985490764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_12
+      rect:
+        serializedVersion: 2
+        x: 304
+        y: 797
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ebfc1b6db0b6d9e0800000000000000
+      internalID: -1596894690263893022
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_13
+      rect:
+        serializedVersion: 2
+        x: 585
+        y: 797
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe16688332850a820800000000000000
+      internalID: 2927436666086253039
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_14
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 788
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7deae11cbb9767a0800000000000000
+      internalID: -6383962714717622917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_15
+      rect:
+        serializedVersion: 2
+        x: 282
+        y: 787
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 235a0a0b0e47683b0800000000000000
+      internalID: -5510588585656408782
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_16
+      rect:
+        serializedVersion: 2
+        x: 607
+        y: 787
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c491e8b8cab419c0800000000000000
+      internalID: -3957332801293806392
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_17
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 763
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d8fac9c79505340800000000000000
+      internalID: 4850475190417591693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_18
+      rect:
+        serializedVersion: 2
+        x: 259
+        y: 771
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35e3fad9ccf724f70800000000000000
+      internalID: 9170032308075314771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_19
+      rect:
+        serializedVersion: 2
+        x: 628
+        y: 771
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e411285757f71d470800000000000000
+      internalID: 8417649320991527246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_20
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 763
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8537aa2f56f5776a0800000000000000
+      internalID: -6451583049717353640
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_21
+      rect:
+        serializedVersion: 2
+        x: 220
+        y: 749
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8316f1b509db7d650800000000000000
+      internalID: 6257678634956316984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_22
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 749
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b614c38452738e650800000000000000
+      internalID: 6262315915123900779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_23
+      rect:
+        serializedVersion: 2
+        x: 201
+        y: 734
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de4d897452225dfe0800000000000000
+      internalID: -1164987385095072531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_24
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 734
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f116f82fabb907b20800000000000000
+      internalID: 3130172968258199839
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_25
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 718
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1abfdea362571d60800000000000000
+      internalID: 7860842262687627804
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_26
+      rect:
+        serializedVersion: 2
+        x: 195
+        y: 725
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4012e90d90d86da0800000000000000
+      internalID: -5951277534675857329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_27
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 725
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a0156a70cb584870800000000000000
+      internalID: 8667278365119811746
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_28
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 718
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1b63d022799d03a0800000000000000
+      internalID: -6697528355374011621
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_29
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 697
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff8492de369105dd0800000000000000
+      internalID: -2499469876219262721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_30
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 697
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 62189702b18b6d8c0800000000000000
+      internalID: -3974787194459422426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_31
+      rect:
+        serializedVersion: 2
+        x: 151
+        y: 683
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9eaf72353b559950800000000000000
+      internalID: 6455165924944096925
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_32
+      rect:
+        serializedVersion: 2
+        x: 739
+        y: 682
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d784851ebba72e20800000000000000
+      internalID: 3325815682729543636
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_33
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 663
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdd47b18f6fec93a0800000000000000
+      internalID: -6657182886963753505
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_34
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 663
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da871a2878bbbdb90800000000000000
+      internalID: -7215967787244488531
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_35
+      rect:
+        serializedVersion: 2
+        x: 124
+        y: 643
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a942c34192ac35bc0800000000000000
+      internalID: -3795467783161240422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_36
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 642
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b87da3df81261bb0800000000000000
+      internalID: -4965744637513992008
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_37
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 622
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f30379f1348abb0800000000000000
+      internalID: -4924612389570068631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_38
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 634
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ccc4ca63e50f5e70800000000000000
+      internalID: 9106003445873429697
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_39
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 315
+        width: 68
+        height: 326
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 677d1d54f24cd1170800000000000000
+      internalID: 8150886607924352886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_40
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 599
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34c31923b009c6040800000000000000
+      internalID: 4642243693679557699
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_41
+      rect:
+        serializedVersion: 2
+        x: 93
+        y: 578
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 509edd9bf88a28ee0800000000000000
+      internalID: -1260259610458199803
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_42
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 556
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdbfe92e0cadc8870800000000000000
+      internalID: 8686558303261490139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_43
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 533
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 161917007f0258630800000000000000
+      internalID: 3928582495187079521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_44
+      rect:
+        serializedVersion: 2
+        x: 79
+        y: 525
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0edc1ab25a6efc420800000000000000
+      internalID: 2652592302620528096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_45
+      rect:
+        serializedVersion: 2
+        x: 75
+        y: 509
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dcb5e5b4a59548420800000000000000
+      internalID: 2631326326637616077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_46
+      rect:
+        serializedVersion: 2
+        x: 71
+        y: 485
+        width: 11
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19d3469bed97bf890800000000000000
+      internalID: -7423205563290075759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_47
+      rect:
+        serializedVersion: 2
+        x: 61
+        y: 438
+        width: 28
+        height: 36
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ac7f73be67906def0800000000000000
+      internalID: -83869136702670902
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_48
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 178
+        width: 117
+        height: 249
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e33e2db3f9b8c6750800000000000000
+      internalID: 6299563494804218686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_49
+      rect:
+        serializedVersion: 2
+        x: 788
+        y: 294
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a751014cb97920a0800000000000000
+      internalID: -6905854704144525400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_50
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 298
+        width: 8
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fa6d58b75e2650e0800000000000000
+      internalID: -2281585206926415119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_51
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 277
+        width: 8
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a5cca5e97be4bc80800000000000000
+      internalID: -8307756503814847063
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_52
+      rect:
+        serializedVersion: 2
+        x: 771
+        y: 256
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94c12b80ae684dce0800000000000000
+      internalID: -1381330845969540023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_53
+      rect:
+        serializedVersion: 2
+        x: 760
+        y: 235
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b50959fae27bc2890800000000000000
+      internalID: -7481403469827043237
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_54
+      rect:
+        serializedVersion: 2
+        x: 746
+        y: 216
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1a9e69fabc1acf20800000000000000
+      internalID: 3443596454452435486
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_55
+      rect:
+        serializedVersion: 2
+        x: 749
+        y: 226
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 546e927118cd5ea00800000000000000
+      internalID: 785276157043533381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_56
+      rect:
+        serializedVersion: 2
+        x: 725
+        y: 195
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fce52c70ff3e48cb0800000000000000
+      internalID: -4862511013166948657
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_57
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 197
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1ce4ea5bce2bfb20800000000000000
+      internalID: 3169178213723466779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_58
+      rect:
+        serializedVersion: 2
+        x: 714
+        y: 180
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 52d4b13bb9334d440800000000000000
+      internalID: 4959645833459617061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_59
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 163
+        width: 12
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f910c4e251c3e7470800000000000000
+      internalID: 8394212817133896095
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_60
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 163
+        width: 11
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 628873dbedcc7b1f0800000000000000
+      internalID: -1029128732801529818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_61
+      rect:
+        serializedVersion: 2
+        x: 211
+        y: 147
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5703c354ec5fb8b60800000000000000
+      internalID: 7749557850094710901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_62
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 143
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3bcc33ac7414e4b70800000000000000
+      internalID: 8885110891439443123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_63
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 143
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ea21dc066f693ed0800000000000000
+      internalID: -2433791639524660509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_64
+      rect:
+        serializedVersion: 2
+        x: 678
+        y: 148
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b994cf8e58cd49c0800000000000000
+      internalID: -3941273790414808656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_65
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 133
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d35c5b7e94da6ea0800000000000000
+      internalID: -5878652586439191594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_66
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 69
+        width: 216
+        height: 76
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e92681f9791091e90800000000000000
+      internalID: -7054605590578306402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_67
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 121
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f9c4476b5b1b2000800000000000000
+      internalID: 12133503387093491
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_68
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 109
+        width: 12
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 15e1228f8d8ca7cd0800000000000000
+      internalID: -2559512604005228975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_69
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 99
+        width: 12
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f27b676039452e60800000000000000
+      internalID: 7936830390552720116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_70
+      rect:
+        serializedVersion: 2
+        x: 315
+        y: 91
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8dae968f540949c70800000000000000
+      internalID: 8976958587451075288
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_71
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 89
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86914e21b9b60ac20800000000000000
+      internalID: 3215688447723575656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_72
+      rect:
+        serializedVersion: 2
+        x: 338
+        y: 83
+        width: 12
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fe2009d7e4869640800000000000000
+      internalID: 5086398960474533622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_73
+      rect:
+        serializedVersion: 2
+        x: 361
+        y: 78
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f6024bcd7948a36e0800000000000000
+      internalID: -1857026108559187857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_74
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 74
+        width: 13
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a888fc69477ebe7e0800000000000000
+      internalID: -1735038743488788342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_75
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 71
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 855a9ed605221d4c0800000000000000
+      internalID: -4264589643306392232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: UI_Promuse_OrbRing_Outer_76
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 61
+        width: 21
+        height: 28
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c424f40f32ab686c0800000000000000
+      internalID: -4141418143802244532
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      UI_Promuse_OrbRing_Outer_0: 3087015760965416929
+      UI_Promuse_OrbRing_Outer_1: -3201762066100079636
+      UI_Promuse_OrbRing_Outer_10: 4205359480222063644
+      UI_Promuse_OrbRing_Outer_11: -7707196247985490764
+      UI_Promuse_OrbRing_Outer_12: -1596894690263893022
+      UI_Promuse_OrbRing_Outer_13: 2927436666086253039
+      UI_Promuse_OrbRing_Outer_14: -6383962714717622917
+      UI_Promuse_OrbRing_Outer_15: -5510588585656408782
+      UI_Promuse_OrbRing_Outer_16: -3957332801293806392
+      UI_Promuse_OrbRing_Outer_17: 4850475190417591693
+      UI_Promuse_OrbRing_Outer_18: 9170032308075314771
+      UI_Promuse_OrbRing_Outer_19: 8417649320991527246
+      UI_Promuse_OrbRing_Outer_2: -4630991367927408405
+      UI_Promuse_OrbRing_Outer_20: -6451583049717353640
+      UI_Promuse_OrbRing_Outer_21: 6257678634956316984
+      UI_Promuse_OrbRing_Outer_22: 6262315915123900779
+      UI_Promuse_OrbRing_Outer_23: -1164987385095072531
+      UI_Promuse_OrbRing_Outer_24: 3130172968258199839
+      UI_Promuse_OrbRing_Outer_25: 7860842262687627804
+      UI_Promuse_OrbRing_Outer_26: -5951277534675857329
+      UI_Promuse_OrbRing_Outer_27: 8667278365119811746
+      UI_Promuse_OrbRing_Outer_28: -6697528355374011621
+      UI_Promuse_OrbRing_Outer_29: -2499469876219262721
+      UI_Promuse_OrbRing_Outer_3: 8666530581611937172
+      UI_Promuse_OrbRing_Outer_30: -3974787194459422426
+      UI_Promuse_OrbRing_Outer_31: 6455165924944096925
+      UI_Promuse_OrbRing_Outer_32: 3325815682729543636
+      UI_Promuse_OrbRing_Outer_33: -6657182886963753505
+      UI_Promuse_OrbRing_Outer_34: -7215967787244488531
+      UI_Promuse_OrbRing_Outer_35: -3795467783161240422
+      UI_Promuse_OrbRing_Outer_36: -4965744637513992008
+      UI_Promuse_OrbRing_Outer_37: -4924612389570068631
+      UI_Promuse_OrbRing_Outer_38: 9106003445873429697
+      UI_Promuse_OrbRing_Outer_39: 8150886607924352886
+      UI_Promuse_OrbRing_Outer_4: 724840391310187717
+      UI_Promuse_OrbRing_Outer_40: 4642243693679557699
+      UI_Promuse_OrbRing_Outer_41: -1260259610458199803
+      UI_Promuse_OrbRing_Outer_42: 8686558303261490139
+      UI_Promuse_OrbRing_Outer_43: 3928582495187079521
+      UI_Promuse_OrbRing_Outer_44: 2652592302620528096
+      UI_Promuse_OrbRing_Outer_45: 2631326326637616077
+      UI_Promuse_OrbRing_Outer_46: -7423205563290075759
+      UI_Promuse_OrbRing_Outer_47: -83869136702670902
+      UI_Promuse_OrbRing_Outer_48: 6299563494804218686
+      UI_Promuse_OrbRing_Outer_49: -6905854704144525400
+      UI_Promuse_OrbRing_Outer_5: 9031510908544660742
+      UI_Promuse_OrbRing_Outer_50: -2281585206926415119
+      UI_Promuse_OrbRing_Outer_51: -8307756503814847063
+      UI_Promuse_OrbRing_Outer_52: -1381330845969540023
+      UI_Promuse_OrbRing_Outer_53: -7481403469827043237
+      UI_Promuse_OrbRing_Outer_54: 3443596454452435486
+      UI_Promuse_OrbRing_Outer_55: 785276157043533381
+      UI_Promuse_OrbRing_Outer_56: -4862511013166948657
+      UI_Promuse_OrbRing_Outer_57: 3169178213723466779
+      UI_Promuse_OrbRing_Outer_58: 4959645833459617061
+      UI_Promuse_OrbRing_Outer_59: 8394212817133896095
+      UI_Promuse_OrbRing_Outer_6: -5035403249530493845
+      UI_Promuse_OrbRing_Outer_60: -1029128732801529818
+      UI_Promuse_OrbRing_Outer_61: 7749557850094710901
+      UI_Promuse_OrbRing_Outer_62: 8885110891439443123
+      UI_Promuse_OrbRing_Outer_63: -2433791639524660509
+      UI_Promuse_OrbRing_Outer_64: -3941273790414808656
+      UI_Promuse_OrbRing_Outer_65: -5878652586439191594
+      UI_Promuse_OrbRing_Outer_66: -7054605590578306402
+      UI_Promuse_OrbRing_Outer_67: 12133503387093491
+      UI_Promuse_OrbRing_Outer_68: -2559512604005228975
+      UI_Promuse_OrbRing_Outer_69: 7936830390552720116
+      UI_Promuse_OrbRing_Outer_7: -3089548830281263646
+      UI_Promuse_OrbRing_Outer_70: 8976958587451075288
+      UI_Promuse_OrbRing_Outer_71: 3215688447723575656
+      UI_Promuse_OrbRing_Outer_72: 5086398960474533622
+      UI_Promuse_OrbRing_Outer_73: -1857026108559187857
+      UI_Promuse_OrbRing_Outer_74: -1735038743488788342
+      UI_Promuse_OrbRing_Outer_75: -4264589643306392232
+      UI_Promuse_OrbRing_Outer_76: -4141418143802244532
+      UI_Promuse_OrbRing_Outer_8: -1887321888277768158
+      UI_Promuse_OrbRing_Outer_9: 4490605897412868302
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
