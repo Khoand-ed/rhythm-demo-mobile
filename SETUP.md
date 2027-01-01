@@ -621,7 +621,7 @@ sensor through the Input System), measured from however it is held and settling 
 a few seconds; in the Editor it still follows the mouse. Its strength, dead zone, settling time and
 direction are the `TILT_*` constants at the top of `HomeUI.lua.txt`. They can only be judged on the
 phone - the Editor has no sensor, and the Parallax Tuner follows the pointer - and a Lua change reaches
-the phone only in a new build. Settings → GAME → HOME TILT switches it off.
+the phone in a content release or a new build. Settings → GAME → HOME TILT switches it off.
 
 **The audio offset.** Settings → SOUND → AUDIO OFFSET, -300..+300 ms, saved on the device: raise it when
 the music reaches the player late (Bluetooth), and notes reach the line and are judged that much later.
