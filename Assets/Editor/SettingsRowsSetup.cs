@@ -4,9 +4,10 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 设置界面的两行 / Adds two rows to the settings screen (SettingUI.prefab):
+/// 设置界面的三行 / Adds three rows to the settings screen (SettingUI.prefab):
 ///   GAME page,  y 80:  HOME TILT    - a switch, in the free slot over the hidden notch row;
 ///   SOUND page, y -30: AUDIO OFFSET - a readout, -/+ buttons and a slider, under VOICE, with a note.
+///   GAME page,  y -140: GAME DATA   - a VERIFY button, under LOG OUT.
 /// Each is a copy of a row the screen already has - PERFORMANCE for the switch, VOICE for the slider,
 /// LOG OUT's button for -/+ - so fonts, colours and the sliding switch match without restating them.
 ///
@@ -25,9 +26,12 @@ public static class SettingsRowsSetup
     public const string OffsetMinusName = "sound_offset_minus";
     public const string OffsetPlusName = "sound_offset_plus";
     public const string OffsetReadoutName = "sound_offset_readout";
+    public const string VerifyRowName = "game_verifyRow";
+    public const string VerifyButtonName = "game_verify";
 
     private const float TiltRowY = 80f;
     private const float OffsetRowY = -30f;
+    private const float VerifyRowY = -140f;
 
     private static readonly Color NoteGrey = new Color(0.42f, 0.43f, 0.45f);
 
@@ -69,6 +73,7 @@ public static class SettingsRowsSetup
         {
             Delete(root.transform.Find("Body/GamePage/" + TiltRowName));
             Delete(root.transform.Find("Body/SoundPage/" + OffsetRowName));
+            Delete(root.transform.Find("Body/GamePage/" + VerifyRowName));
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
         }
         finally
@@ -79,7 +84,7 @@ public static class SettingsRowsSetup
         Build();
     }
 
-    /// <summary>Finds or builds both rows and links them to <paramref name="ui"/>. Returns what it did.</summary>
+    /// <summary>Finds or builds the rows and links them to <paramref name="ui"/>. Returns what it did.</summary>
     public static string BuildInto(SettingUI ui)
     {
         // UIBase hides transform behind a field it fills in Awake, which never runs on a prefab being
@@ -92,7 +97,36 @@ public static class SettingsRowsSetup
         string offset = soundPage != null && gamePage != null
             ? BuildOffset(ui, soundPage, gamePage)
             : "AUDIO OFFSET: not built - no Body/SoundPage or Body/GamePage";
-        return tilt + "\n  " + offset;
+        string verify = gamePage != null ? BuildVerify(ui, gamePage) : "GAME DATA: not built - no Body/GamePage";
+        return tilt + "\n  " + offset + "\n  " + verify;
+    }
+
+    // ------------------------------------------------------------------ GAME DATA
+
+    private static string BuildVerify(SettingUI ui, Transform gamePage)
+    {
+        Transform row = gamePage.Find(VerifyRowName);
+        string what = "kept";
+
+        if (row == null)
+        {
+            Transform template = gamePage.Find("ExitRow");
+            if (template == null) return "GAME DATA: not built - the GAME page has no ExitRow to copy";
+
+            row = Copy(template, VerifyRowName, VerifyRowY);
+            Rename(row, "game_exit", VerifyButtonName);
+            Rename(row, "ExitLabel", "Label");
+            SetText(row, "Label", "GAME DATA");
+
+            Text caption = row.Find(VerifyButtonName).GetComponentInChildren<Text>(true);
+            if (caption != null) caption.text = "VERIFY";
+            what = "built";
+        }
+
+        ui.game_verify = Find<Button>(row, VerifyButtonName);
+        ui.game_verify_label = ui.game_verify != null ? ui.game_verify.GetComponentInChildren<Text>(true) : null;
+        return $"GAME DATA ({VerifyRowName}): {what}, " +
+               (ui.game_verify != null && ui.game_verify_label != null ? "linked to SettingUI.game_verify" : "NOT linked - its button is missing; Reset rebuilds it");
     }
 
     // ------------------------------------------------------------------ HOME TILT

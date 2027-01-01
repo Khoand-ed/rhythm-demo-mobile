@@ -209,6 +209,23 @@ The VM reuses the values its `.env` files already hold. The package is private, 
 
 Each merge leaves an image in GHCR (*Packages → promuse-api*). Delete old versions there now and then - only ones whose tags are all `sha-`: a released image is one version carrying both its `sha-` tag and its `v` tag, and deleting it deletes the release.
 
+### Content: songs, charts and music
+
+The phone downloads these from the API (`/content/`), which keeps them in the `content` volume. They are
+published from Unity, not by a deploy: **Arknights → Content → Publish Release...** (`SETUP.md`, Content
+releases), with an administrator account of that environment made for it.
+
+- **Order for a new song:** merge the chart and its row in the `stages` table (a migration), deploy the API,
+  then publish and activate. Sealing refuses a release whose charts this server does not have, or has no
+  Sanity cost for.
+- **Order for a new APK:** build the APK and the release from one commit, activate the release, then hand
+  out the APK. The old APK keeps its own release.
+- **To go back:** the admin page, Content, Activate on the older release.
+- **After a deploy that changed a chart or an operator:** the API's log says whether the live release still
+  matches (`does not match this server`), and so does the Content tab.
+- The volume is **not in the backups**. To put a release back, publish it again from the machine that built
+  it: its `ContentBuild/` folder is kept once it has been made live.
+
 ### Administrators, backups, restores
 
 ```bash

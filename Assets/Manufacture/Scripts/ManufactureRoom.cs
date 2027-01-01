@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Data.Char;
 using Settings;
+using Tools;
 using UnityEngine;
 
 namespace Promuse.Manufacture {
@@ -202,10 +203,10 @@ namespace Promuse.Manufacture {
             }
         }
 
-        // 取不到就当没有 / A missing operator costs the room one figure, not the screen. Asked of Resources
+        // 取不到就当没有 / A missing operator costs the room one figure, not the screen. Looked for
         // first, as ItemVisual.Avatar does, so an id that is no operator is not reported as a missing asset.
         private static CharMeta SafeMeta(string id) {
-            if (string.IsNullOrEmpty(id) || Resources.Load<CharMeta>(GameSettings.CHAR_META_PATH + "/" + id) == null) return null;
+            if (string.IsNullOrEmpty(id) || Asset.Find<CharMeta>(GameSettings.CHAR_META_PATH, id) == null) return null;
 
             try {
                 return CharManager.Inst().GetMeta(id);

@@ -76,7 +76,14 @@ namespace UI {
             return closed.Task;
         }
 
-        private static bool HomeOnTop() {
+        /// <summary>
+        /// Home is what the player sees: nothing over it, and the front-end not switched off for a song,
+        /// under which Home is still the top screen.
+        /// </summary>
+        public static bool HomeOnTop() {
+            GameObject camera = UIManager.Inst().GetCamera();
+            if (camera != null && !camera.activeInHierarchy) return false;
+
             List<string> open = UIManager.Inst().OpenScreens();
             return open.Count > 0 && open[open.Count - 1] == BootIntent.Home;
         }

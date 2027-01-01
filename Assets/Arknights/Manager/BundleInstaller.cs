@@ -18,6 +18,9 @@ namespace Manager {
     /// 中断了就接着来 / Interrupted, the next launch goes on from the files that landed. Until the last one
     /// has, the release before it stays the one in use (<see cref="ContentInstall.Commit"/>).
     ///
+    /// 只给一次 / A build's release is installed once. After that the server may have given the device another,
+    /// newer or gone back to, and putting this one over it at every launch would undo each download.
+    ///
     /// The Editor reads StreamingAssets directly, so there this does nothing.
     /// </summary>
     public static class BundleInstaller {
@@ -59,16 +62,25 @@ namespace Manager {
                 yield break;
             }
 
+            // 不是这份代码的不装 / Made for other code than this APK's - a build that did not go through
+            // AndroidBuild - it could not be played, and must not take the place of one that can.
+            BuildInfo build = BuildInfo.Load();
+            if (build != null && (release.CodeHash != build.codeHash || release.UnityVersion != build.unityVersion)) {
+                Debug.LogError("[BundleInstaller] The content in this build was made for other code, so it is not installed.");
+                yield break;
+            }
+
             // 先腾地方 / First, and on every launch: a phone too full for both would never fit the new files
             // beside the old ones, and a launch cut short here is finished by the next.
             ContentInstall.RemoveOldLayout(Application.persistentDataPath);
 
             string folder = ContentIndex.Folder;
             ContentIndex held = ContentIndex.Current;
-            if (held != null && held.ManifestSha256 == ContentHash.Of(shipped) && held.IsComplete()) {
-                ContentInstall.RemoveUnneeded(folder, release);
-                yield break;
-            }
+            string sha256 = ContentHash.Of(shipped);
+            if (held != null && held.ManifestSha256 == sha256) ContentInstall.NoteInstalled(folder, sha256);
+            // 多出来的别删 / Nothing is cleared up here: files the release in use does not name may be the finished
+            // part of a download the last launch was cut off from. The updater knows, and clears up itself.
+            if (held != null && held.IsComplete() && !ContentInstall.ShouldInstall(folder, held, release, sha256)) yield break;
 
             ContentPlan plan = ContentDiff.Plan(release, file => ContentIndex.IsHeld(folder, file));
             int failed = 0;
@@ -90,12 +102,13 @@ namespace Manager {
                 }
             }
 
-            if (failed > 0 || !ContentInstall.Commit(folder, release, shipped)) {
+            if (failed > 0 || !ContentInstall.Commit(folder, release, shipped, tidy: false)) {
                 Debug.LogError($"[BundleInstaller] The build's content is not all installed ({failed} file(s) missing); " +
                                "the next launch goes on from here.");
                 yield break;
             }
 
+            ContentInstall.NoteInstalled(folder, sha256);
             ContentIndex.Reload();
             Debug.Log($"[BundleInstaller] Installed {plan.Download.Count} of {release.Files.Count} file(s) into {folder}.");
         }

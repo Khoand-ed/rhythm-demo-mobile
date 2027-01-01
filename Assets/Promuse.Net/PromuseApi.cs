@@ -585,11 +585,11 @@ namespace Promuse.Net
         /// <param name="eventId">Set when the chart is played as a stage of that event.</param>
         /// <param name="campaignStageId">Set when the chart is played as that stage of the main campaign.</param>
         public async Task<ApiResult<RunTicket>> StartRunAsync(
-            string stageId, string characterId, string? eventId = null, string? campaignStageId = null)
+            string stageId, string characterId, string? eventId = null, string? campaignStageId = null, string? chartSha256 = null)
         {
             ApiResult<RunTicket> result = await SendAsync<RunTicket>(
                 UnityWebRequest.kHttpVerbPOST, "/v1/runs",
-                new StartRunRequest(stageId, characterId, eventId, campaignStageId),
+                new StartRunRequest(stageId, characterId, eventId, campaignStageId, string.IsNullOrEmpty(chartSha256) ? null : chartSha256),
                 authenticate: true,
                 idempotencyKey: Guid.NewGuid().ToString());
 

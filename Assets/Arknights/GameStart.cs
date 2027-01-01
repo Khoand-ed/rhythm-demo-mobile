@@ -10,14 +10,16 @@ using UnityEngine;
 namespace Scripts {
     public class GameStart : MonoBehaviour {
         private void Awake() {
-            // 手机首次启动先装AB包 / A phone's first launch installs the shipped bundles before anything
-            // reads them. Everywhere else - and on every later boot - this starts at once, as it always did.
-            if (BundleInstaller.NeedsChecking) StartCoroutine(InstallThenBoot());
+            // 先有内容再开游戏 / On a phone, once a launch and before anything reads a bundle: the content the
+            // APK brought is installed, then the release the server has for this build is downloaded. In the
+            // Editor, and on coming back from a song, this starts at once.
+            if (BundleInstaller.NeedsChecking || ContentBoot.Needed) StartCoroutine(PrepareThenBoot());
             else Boot();
         }
 
-        private IEnumerator InstallThenBoot() {
+        private IEnumerator PrepareThenBoot() {
             yield return BundleInstaller.EnsureInstalled();
+            yield return ContentBoot.Run();
             Boot();
         }
 

@@ -14,6 +14,9 @@ namespace Promuse.Content.Editor
     /// </summary>
     public static class ContentReleaseWriter
     {
+        /// <summary>In a release's folder once it has been live somewhere. Such a folder is kept.</summary>
+        public const string PublishedFile = "published.txt";
+
         /// <summary>A bundle as the build left it.</summary>
         public readonly struct Bundle
         {

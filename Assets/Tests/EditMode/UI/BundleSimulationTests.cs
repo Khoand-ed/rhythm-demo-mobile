@@ -6,17 +6,23 @@ using UnityEngine;
 // Resources this is the only way Play Mode reaches them.
 public class BundleSimulationTests
 {
-    private bool enabled;
+    private bool enabled, downloads;
 
     [SetUp]
     public void Remember()
     {
         enabled = BundleSimulation.Enabled;
         BundleSimulation.Enabled = true;
+        downloads = Manager.ContentIndex.EditorDownloads;
+        Manager.ContentIndex.EditorDownloads = false;
     }
 
     [TearDown]
-    public void PutBack() => BundleSimulation.Enabled = enabled;
+    public void PutBack()
+    {
+        BundleSimulation.Enabled = enabled;
+        Manager.ContentIndex.EditorDownloads = downloads;
+    }
 
     [TestCase("songs/library")]
     [TestCase("Songs/Library")]

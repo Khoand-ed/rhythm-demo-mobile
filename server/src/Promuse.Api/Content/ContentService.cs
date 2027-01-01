@@ -251,11 +251,12 @@ public sealed class ContentService(
 
         List<ReleaseRow> rows = await db.ContentReleases.AsNoTracking().Where(r => live.Contains(r.Id)).ToListAsync(ct);
         IReadOnlyList<string> played = await PlayedStagesAsync(ct);
+        HashSet<string> ranked = await RankedStagesAsync(ct);
 
         var warnings = new List<ContentWarning>();
         foreach (ReleaseRow row in rows)
         {
-            string[] problems = [.. Problems(row, played).SelectMany(p => p.Value)];
+            string[] problems = [.. Problems(row, played, ranked).SelectMany(p => p.Value)];
             if (problems.Length > 0) warnings.Add(new ContentWarning(row.Id, row.CodeHash, problems));
         }
         return warnings;
@@ -264,13 +265,16 @@ public sealed class ContentService(
     // -------------------------------------------------------------------- steps
 
     private async Task<Dictionary<string, string[]>> ProblemsAsync(ReleaseRow row, CancellationToken ct) =>
-        Problems(row, await PlayedStagesAsync(ct));
+        Problems(row, await PlayedStagesAsync(ct), await RankedStagesAsync(ct));
 
-    private Dictionary<string, string[]> Problems(ReleaseRow row, IReadOnlyList<string> played)
+    private async Task<HashSet<string>> RankedStagesAsync(CancellationToken ct) =>
+        [.. await db.Stages.AsNoTracking().Where(s => s.IsActive).Select(s => s.StageId).ToListAsync(ct)];
+
+    private Dictionary<string, string[]> Problems(ReleaseRow row, IReadOnlyList<string> played, IReadOnlySet<string> ranked)
     {
         ContentManifest manifest = Parse(row.Manifest);
         Dictionary<string, string[]> problems =
-            ContentCompatibility.Compare(manifest, game.ChartHashes, played, game.OperatorsHash);
+            ContentCompatibility.Compare(manifest, game.ChartHashes, played, ranked, game.OperatorsHash);
 
         // 写进来时就验过哈希 / A file was hashed as it was written and never changes after, so being there at
         // its size is enough.

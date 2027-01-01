@@ -1047,7 +1047,7 @@ void Update()
         ShowNotice("OPENING A NEW RUN...", 0f);
 
         ApiResult<RunTicket> ticket = await Data.Player.PlayerManager.Inst().Api.StartRunAsync(
-            stageId, operatorId, SongSession.EventId, SongSession.CampaignStageId);
+            stageId, operatorId, SongSession.EventId, SongSession.CampaignStageId, noteSpawner.chart.sourceHash);
 
         openingRun = false;
 

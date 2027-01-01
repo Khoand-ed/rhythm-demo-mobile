@@ -111,6 +111,9 @@ InitTestScene*.unity*
 /[Aa]ssets/StreamingAssets/
 /[Aa]ssets/StreamingAssets.meta
 
+# What one build was made from - written before every player build (BuildInfoWriter).
+/[Aa]ssets/Promuse.Net/Resources/BuildInfo.json*
+
 # Content releases - the same menu. They hold music that is not ours to publish: never track them.
 /ContentBuild/
 
@@ -119,8 +122,12 @@ InitTestScene*.unity*
 /[Aa]ssets/[Aa]rknights/[Aa]udio.meta
 
 # Local-only character art: reference sprites that must never be committed to a public repository.
-# Reinstall with Arknights/Art/Install AMIYA Placeholder Art. CharArtOverrides finds it, and a clone
-# without it falls back to the tracked placeholders.
+# Reinstall with Arknights/Art/Install Placeholder Operator Art. CharArtOverrides finds it, and a clone
+# without it falls back to the tracked placeholders. The Resources path is where an older install has it,
+# until that menu moves it. This file speaks for this branch only, so the menu also lists the folder in
+# .git/info/exclude, for the branches from before the move.
+/[Aa]ssets/[Aa]rknights/[Ll]ocal[Aa]rt/
+/[Aa]ssets/[Aa]rknights/[Ll]ocal[Aa]rt.meta
 /[Aa]ssets/[Aa]rknights/[Rr]esources/[Ll]ocal[Aa]rt/
 /[Aa]ssets/[Aa]rknights/[Rr]esources/[Ll]ocal[Aa]rt.meta
 

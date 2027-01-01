@@ -11,7 +11,8 @@ namespace Data.Story {
     /// <summary>
     /// 剧情从哪来 / Where a story comes from and what the player has already seen.
     ///
-    /// The script is in the build (<c>Resources/Story/&lt;id&gt;.story</c>); the server only adds the
+    /// The script is in the build (<c>Resources/Story/&lt;id&gt;.story</c>), and a newer one may have come with
+    /// the content release, as do the backgrounds, which are only there; the server only adds the
     /// corrections made on the admin page since, which this asks for before a story plays - one
     /// empty round trip when nothing changed - and keeps on disk for a story played offline.
     ///
@@ -20,7 +21,7 @@ namespace Data.Story {
     /// </summary>
     public class StoryManager : Single<StoryManager> {
         public const string ScriptFolder = "Story";
-        public const string BackgroundFolder = "Story/Backgrounds";
+        public const string BackgroundFolder = "Backgrounds/Story";
 
         private const string SeenKeyPrefix = "Promuse.Story.Seen.";
 
@@ -33,7 +34,7 @@ namespace Data.Story {
         // ------------------------------------------------------------------ scripts
 
         public static bool Exists(string storyId) =>
-            !string.IsNullOrEmpty(storyId) && Resources.Load<TextAsset>(ScriptFolder + "/" + storyId) != null;
+            !string.IsNullOrEmpty(storyId) && Asset.Find<TextAsset>(ScriptFolder, storyId) != null;
 
         /// <summary>
         /// The script with the corrections held on this device applied; null when the build has no
@@ -42,9 +43,9 @@ namespace Data.Story {
         public StoryScript Load(string storyId) {
             if (string.IsNullOrEmpty(storyId)) return null;
 
-            TextAsset asset = Resources.Load<TextAsset>(ScriptFolder + "/" + storyId);
+            TextAsset asset = Asset.Find<TextAsset>(ScriptFolder, storyId);
             if (asset == null) {
-                Debug.LogWarning($"[StoryManager] No story '{storyId}' in this build (Resources/{ScriptFolder}/{storyId}.story) - skipped.");
+                Debug.LogWarning($"[StoryManager] No story '{storyId}' in this build or its content release ({ScriptFolder}/{storyId}.story) - skipped.");
                 return null;
             }
 
@@ -76,7 +77,7 @@ namespace Data.Story {
         }
 
         public static Sprite Background(string name) =>
-            string.IsNullOrEmpty(name) ? null : Resources.Load<Sprite>(BackgroundFolder + "/" + name);
+            string.IsNullOrEmpty(name) ? null : Asset.Load<Sprite>(BackgroundFolder, name);
 
         // ------------------------------------------------------------------ seen
 

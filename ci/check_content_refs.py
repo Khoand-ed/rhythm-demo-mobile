@@ -7,6 +7,11 @@ Resources folder, still references it, Unity builds a second copy into the playe
 the APK carries the song after all, memory holds it twice, and nothing on screen
 looks wrong. One drag in the Inspector is enough.
 
+The small data is meant to be in both: operators, items, stories and banners stay
+under Resources for an APK with no release, and carry the bundle name of that same
+folder, so a release brings newer ones. Those are loaded by name too. A reference to
+one from outside its own bundle would go on showing the APK's copy, so that fails.
+
 This follows references by GUID from every scene in the build settings and every
 asset under Resources, through prefabs, materials and ScriptableObjects, and fails
 when the walk reaches a bundled asset. It prints how it got there.
@@ -47,6 +52,13 @@ def bundle_of(asset, bundles):
     return None
 
 
+def is_overlay(asset, bundle):
+    """In the APK on purpose: under Resources, with its own Resources path as its bundle name."""
+    parts = asset.relative_to(ASSETS).parts[:-1]
+    return bundle is not None and "Resources" in parts and \
+        "/".join(parts[parts.index("Resources") + 1:]).lower() == bundle.lower()
+
+
 def main():
     by_guid, bundles = {}, {}
 
@@ -72,13 +84,13 @@ def main():
 
     # Which asset led to each one, for the message.
     came_from = {root: None for root in roots}
-    queue, problems = deque(roots), []
+    queue, problems, stale = deque(roots), [], []
 
     while queue:
         asset = queue.popleft()
 
         bundle = bundle_of(asset, bundles)
-        if bundle:
+        if bundle and not is_overlay(asset, bundle):
             path, step = [], asset
             while step is not None:
                 path.append(rel(step))
@@ -91,6 +103,10 @@ def main():
 
         for guid in set(GUID.findall(asset.read_text(encoding="utf-8", errors="replace"))):
             target = by_guid.get(guid)
+            if target is not None:
+                theirs = bundle_of(target, bundles)
+                if theirs and theirs != bundle and is_overlay(target, theirs):
+                    stale.append((theirs, rel(asset), rel(target)))
             if target is not None and target not in came_from:
                 came_from[target] = asset
                 queue.append(target)
@@ -102,10 +118,14 @@ def main():
         print(f"ERROR: bundle '{bundle}' would also be built into the player:")
         print("  " + "\n    -> ".join(path))
 
-    if problems:
+    for bundle, source, target in sorted(stale):
+        print(f"ERROR: {source} references {target}, which a release replaces through bundle '{bundle}': "
+              "the reference keeps the APK's copy. Load it by name.")
+
+    if problems or stale:
         return 1
 
-    print("OK: no bundled asset is built into the player")
+    print("OK: no bundled asset is built into the player, but the small data that is meant to be")
     return 0
 
 
