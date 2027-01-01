@@ -21,8 +21,7 @@ namespace Manager {
             try {
                 Directory.CreateDirectory(Path.GetDirectoryName(path));
                 File.WriteAllBytes(part, bytes);
-                if (File.Exists(path)) File.Delete(path);
-                File.Move(part, path);
+                MoveOver(part, path);
                 return true;
             } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
                 Debug.LogError($"[ContentInstall] Could not write {path}: {e.Message}");
@@ -36,14 +35,18 @@ namespace Manager {
         /// manifest is written last, and only then do the files nothing needs any more go. False, with the
         /// release before it untouched, when a file is missing or the manifest cannot be written.
         /// </summary>
-        public static bool Commit(string folder, ContentManifest release, byte[] manifestBytes) {
+        /// <param name="tidy">
+        /// False leaves the files the release does not name. They may be most of a newer one that only lost a
+        /// file: the updater fetches that file, and clears up when it knows what is not needed.
+        /// </param>
+        public static bool Commit(string folder, ContentManifest release, byte[] manifestBytes, bool tidy = true) {
             foreach (ContentFile file in release.Files) {
                 if (!ContentIndex.IsHeld(folder, file)) return false;
             }
 
             if (!Save(Path.Combine(folder, ContentIndex.ManifestFile), manifestBytes)) return false;
 
-            RemoveUnneeded(folder, release);
+            if (tidy) RemoveUnneeded(folder, release);
             return true;
         }
 
@@ -81,12 +84,93 @@ namespace Manager {
             TryDelete(list);
         }
 
+        // The hash of the last release a build brought with it, once it was installed.
+        private const string ShippedFile = "shipped.txt";
+
+        /// <summary>
+        /// Whether the release inside the APK goes over the whole one the device holds: when it was made for
+        /// other code - the APK is another - or when this device has never had it.
+        /// </summary>
+        public static bool ShouldInstall(string folder, ContentIndex held, ContentManifest shipped, string shippedSha256) {
+            if (held.ManifestSha256 == shippedSha256) return false;
+            if (held.Manifest.CodeHash != shipped.CodeHash || held.Manifest.UnityVersion != shipped.UnityVersion) return true;
+
+            return LastInstalled(folder) != shippedSha256;
+        }
+
+        /// <summary>Remembers that this device has had the release its APK brought.</summary>
+        public static void NoteInstalled(string folder, string shippedSha256) {
+            if (LastInstalled(folder) == shippedSha256) return;
+            Save(Path.Combine(folder, ShippedFile), System.Text.Encoding.ASCII.GetBytes(shippedSha256));
+        }
+
+        private static string LastInstalled(string folder) {
+            string note = Path.Combine(folder, ShippedFile);
+            try {
+                return File.Exists(note) ? File.ReadAllText(note).Trim() : null;
+            } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+                Debug.LogWarning($"[ContentInstall] {note} could not be read: {e.Message}");
+                return null;
+            }
+        }
+
+        /// <summary>Where a file is while it is being downloaded, kept between launches so it can go on.</summary>
+        public static string PartPath(string folder, ContentFile file) => Path.Combine(folder, "tmp", file.Sha256 + ".part");
+
+        /// <summary>
+        /// 下完的归位 / Gives a file that was downloaded and hashed its name. False when the disk refuses.
+        /// </summary>
+        public static bool Adopt(string folder, ContentFile file) {
+            string path = ContentIndex.PathIn(folder, file);
+            try {
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                MoveOver(PartPath(folder, file), path);
+                return true;
+            } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+                Debug.LogError($"[ContentInstall] Could not keep {path}: {e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>Deletes what is half downloaded and not part of <paramref name="wanted"/> - all of it when null.</summary>
+        public static void RemoveParts(string folder, ContentManifest wanted) {
+            string parts = Path.Combine(folder, "tmp");
+            if (!Directory.Exists(parts)) return;
+
+            var keep = new HashSet<string>(StringComparer.Ordinal);
+            if (wanted != null) {
+                foreach (ContentFile file in wanted.Files) keep.Add(file.Sha256 + ".part");
+            }
+
+            foreach (string path in Directory.GetFiles(parts)) {
+                if (!keep.Contains(Path.GetFileName(path))) TryDelete(path);
+            }
+        }
+
         private static void RemoveEmptyFolders(string folder, string root) {
             string top = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
 
             for (string at = Path.GetFullPath(folder); at.Length > top.Length; at = Path.GetDirectoryName(at)) {
                 if (!Directory.Exists(at) || Directory.GetFileSystemEntries(at).Length > 0) return;
                 Directory.Delete(at);
+            }
+        }
+
+        /// <summary>
+        /// 一步换掉 / Renames over what is there in one step. Deleting first leaves a moment with neither: stopped
+        /// in it, the device has no manifest, and so no release.
+        /// </summary>
+        private static void MoveOver(string from, string to) {
+            if (!File.Exists(to)) {
+                File.Move(from, to);
+                return;
+            }
+
+            try {
+                File.Replace(from, to, null);
+            } catch (Exception e) when (e is NotSupportedException || e is NotImplementedException) {
+                File.Delete(to);
+                File.Move(from, to);
             }
         }
 

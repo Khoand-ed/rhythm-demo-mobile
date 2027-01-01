@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Data.Char;
 using Data.Player;
+using Promuse.Contracts;
 using Promuse.Contracts.Runs;
 using Promuse.Net;
 using DG.Tweening;
@@ -314,7 +315,7 @@ public class CharSelectUI : UIBase
     {
         ApiResult<RunTicket> ticket =
             await PlayerManager.Inst().Api.StartRunAsync(starting.stageId, operatorChosen.GetId(),
-                SongSession.EventId, SongSession.CampaignStageId);
+                SongSession.EventId, SongSession.CampaignStageId, starting.sourceHash);
 
         if (!ticket.IsSuccess)
         {
@@ -322,6 +323,10 @@ public class CharSelectUI : UIBase
             // answer here, not a fault, and the player has to be able to back out
             // and come back later.
             leaving = false;
+
+            // 谱面旧了 / The server has another chart for this song. If that is because an update is out,
+            // say so and offer the restart that fetches it.
+            if (ticket.Is(ErrorCodes.ContentOutdated) && await ContentReleaseChecker.CheckAsync(now: true)) return;
 
             CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK, ticket.Message);
             return;

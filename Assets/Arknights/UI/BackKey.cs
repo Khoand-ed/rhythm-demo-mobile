@@ -34,7 +34,8 @@ namespace UI {
             CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK, LeaveQuestion, Leave);
         }
 
-        private static void Leave() {
+        /// <summary>Leaves the game. In the Editor it only says so.</summary>
+        public static void Leave() {
 #if UNITY_EDITOR
             Debug.Log("[BackKey] Leave chosen. A build quits here; the Editor keeps playing.");
 #else

@@ -4406,7 +4406,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Arknights::UI.Sub.GachaUI
   debug: 0
-  library: {fileID: 11400000, guid: 23f666495b30c2c48be3c674a7e57c7a, type: 2}
   backButton: {fileID: 8493977953909960363}
   tabRow: {fileID: 5480051224275238364}
   tabTemplate: {fileID: 4581664328831366200}

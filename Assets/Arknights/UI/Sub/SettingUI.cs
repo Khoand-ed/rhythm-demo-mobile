@@ -36,6 +36,10 @@ namespace UI.Sub {
         public Button sound_offset_minus;
         public Button sound_offset_plus;
         public Text sound_offset_readout;
+        public Button game_verify;
+        public Text game_verify_label;
+
+        private bool verifying;
 
         private const int OffsetStepMs = 5;
 
@@ -62,6 +66,7 @@ namespace UI.Sub {
             }
 
             if (sound_offset != null) InitOffset();
+            if (game_verify != null) game_verify.onClick.AddListener(Verify);
 
             game_keep_speed.onValueChanged.AddListener(value => GameSettings.GAME_KEEP_SPEED = value);
             game_performance.onValueChanged.AddListener(value => GameSettings.GAME_PERFORMANCE = value);
@@ -105,6 +110,44 @@ namespace UI.Sub {
                     DOTween.To(() => v,value => v = value,3,2f).OnComplete(() => UIManager.Inst().Show("LoginUI"));
                 });
             });
+        }
+
+        /// <summary>
+        /// 检查游戏数据 / Reads all the game data again and says what it found. Damaged files are deleted and the
+        /// game closes, because only a launch can download them.
+        /// </summary>
+        private async void Verify() {
+            if (verifying) return;
+
+            ContentIndex held = ContentBoot.Downloads ? ContentIndex.Current : null;
+            if (held == null) {
+                CommonDialogUI.Message(CommonDialogUI.GroundType.WHITE, "There is no downloaded game data on this device.");
+                return;
+            }
+
+            verifying = true;
+            string label = game_verify_label != null ? game_verify_label.text : "";
+
+            try {
+                string folder = ContentIndex.Folder;
+                var damaged = await ContentVerifier.FindDamagedAsync(folder, held.Manifest, share => {
+                    // 界面可能已经没了 / The screen can be closed, and gone, while the files are read.
+                    if (this != null && game_verify_label != null) game_verify_label.text = Mathf.FloorToInt(share * 100f) + "%";
+                });
+
+                if (damaged.Count == 0) {
+                    CommonDialogUI.Message(CommonDialogUI.GroundType.WHITE, $"All {held.Manifest.Files.Count} game data files are intact.");
+                } else {
+                    ContentVerifier.Discard(folder, damaged);
+                    ContentReleaseChecker.AskToRestart($"{damaged.Count} game data file(s) were damaged. The game will close; open it again to download them.");
+                }
+            } catch (System.Exception e) {
+                Debug.LogException(e);
+                CommonDialogUI.Message(CommonDialogUI.GroundType.BLACK, "The game data could not be checked. Please try again.");
+            } finally {
+                verifying = false;
+                if (this != null && game_verify_label != null) game_verify_label.text = label;
+            }
         }
 
         public override void Show() {

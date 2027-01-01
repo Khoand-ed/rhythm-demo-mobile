@@ -14,7 +14,8 @@ namespace Manager {
     /// one small manifest, and a file is either whole and right or not there.
     ///
     /// 放在哪 / On a phone under the server's own data folder, where BundleInstaller puts what the APK
-    /// carries. In the Editor StreamingAssets itself, straight from the last build.
+    /// carries and ContentUpdater what it downloads. In the Editor StreamingAssets itself, straight from the
+    /// last build - unless the Editor is set to download like a phone (<see cref="EditorDownloads"/>).
     /// </summary>
     public sealed class ContentIndex {
         public const string FolderName = "content";
@@ -62,7 +63,10 @@ namespace Manager {
         /// <summary>Where this device's release is.</summary>
         public static string Folder {
             get {
-#if !UNITY_EDITOR && (UNITY_ANDROID || UNITY_IOS)
+#if UNITY_EDITOR
+                if (!EditorDownloads) return Path.Combine(Application.streamingAssetsPath, FolderName);
+#endif
+#if UNITY_EDITOR || UNITY_ANDROID || UNITY_IOS
                 // 每个服务器各一份 / Each server's build keeps its own, like everything else saved for one.
                 return Path.Combine(ServerTarget.Load().CreateConfig().DataDirectory(Application.persistentDataPath), FolderName);
 #else
@@ -70,6 +74,20 @@ namespace Manager {
 #endif
             }
         }
+
+#if UNITY_EDITOR
+        private const string DownloadsKey = "Promuse.Editor.DownloadContent";
+
+        /// <summary>
+        /// 编辑器里也走下载 / Play Mode opens as a phone does: it asks the server, downloads into
+        /// persistentDataPath and plays from there. Off by default; the menu is
+        /// Arknights/AssetBundles/Editor Downloads Content.
+        /// </summary>
+        public static bool EditorDownloads {
+            get => UnityEditor.EditorPrefs.GetBool(DownloadsKey, false);
+            set => UnityEditor.EditorPrefs.SetBool(DownloadsKey, value);
+        }
+#endif
 
         /// <summary>The release in <paramref name="folder"/>, or null when there is none that can be used.</summary>
         public static ContentIndex Read(string folder) {

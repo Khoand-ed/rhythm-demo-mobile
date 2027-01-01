@@ -72,7 +72,14 @@ public sealed class PromuseApiFactory : WebApplicationFactory<Program>, IAsyncLi
         // themselves are applicable, which EnsureCreated would skip by building
         // the schema straight from the model.
         using IServiceScope scope = Services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<PromuseDbContext>().Database.MigrateAsync();
+        var db = scope.ServiceProvider.GetRequiredService<PromuseDbContext>();
+        await db.Database.MigrateAsync();
+
+        // 样例卡池不会在测试里过期 / The seeded event banner has a real end date, and the day after it every test
+        // that pulls on it failed. What these test is an open banner, whatever day it is.
+        DateTimeOffset nextMonth = DateTimeOffset.UtcNow.AddDays(30);
+        await db.GachaBanners.Where(b => b.EndsAt != null)
+            .ExecuteUpdateAsync(b => b.SetProperty(x => x.EndsAt, nextMonth));
     }
 
     async Task IAsyncLifetime.DisposeAsync()

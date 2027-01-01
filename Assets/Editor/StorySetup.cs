@@ -23,7 +23,7 @@ using UnityEngine.UI;
 public static class StorySetup
 {
     public const string StoryDir = "Assets/Arknights/Resources/Story";
-    public const string BackgroundDir = StoryDir + "/Backgrounds";
+    public const string BackgroundDir = "Assets/Arknights/Backgrounds/Story";
     private const string UiPrefabPath = "Assets/Arknights/Resources/Prefab/UI/" + StoryUI.UIName + ".prefab";
 
     private const int ArtWidth = 960;

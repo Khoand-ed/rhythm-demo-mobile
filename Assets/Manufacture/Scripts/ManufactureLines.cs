@@ -9,12 +9,12 @@ namespace Promuse.Manufacture {
     /// English, and some for anyone with none of their own.
     ///
     /// 是数据不是代码 / Lines are data: a tracked asset in Assets/Manufacture/Resources/Manufacture/,
-    /// edited in the Inspector, loaded through Asset.Load so the resource download can move it into a
-    /// bundle later. Created with its first lines by Arknights/Manufacture/Build Manufacture UI and kept
+    /// edited in the Inspector, loaded through Asset.Load: the folder carries a bundle name, so a content
+    /// release brings newer lines than the APK's. Created with its first lines by Arknights/Manufacture/Build Manufacture UI and kept
     /// as it is after that.
     /// </summary>
     public class ManufactureLines : ScriptableObject {
-        /// <summary>Asset.Load's path: the folder under Resources, and the bundle it may move to.</summary>
+        /// <summary>Asset.Load's path: the folder under Resources, and the bundle.</summary>
         public const string LoadPath = "Manufacture";
         public const string AssetName = "ManufactureLines";
 
