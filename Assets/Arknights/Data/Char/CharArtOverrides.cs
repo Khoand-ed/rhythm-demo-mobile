@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Spine.Unity;
+using Tools;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -10,8 +11,8 @@ namespace Data.Char {
     ///
     /// 为什么要有它 / Why it exists: this repository is public, and some art used while the game is
     /// built - reference sprites from another game - must never be committed. Those assets live
-    /// under Resources/LocalArt/, which is gitignored, and this one registry is how the game finds
-    /// them. CharMeta asks it first and falls back to its own serialized fields, so a clone that does
+    /// under Assets/Arknights/LocalArt/, which is gitignored, and this one registry is how the game finds
+    /// them. Outside Resources, so the APK does not hold it: a phone gets it with the content release. CharMeta asks it first and falls back to its own serialized fields, so a clone that does
     /// not have the folder simply shows the tracked placeholders.
     ///
     /// 不能反过来 / The direction matters. Nothing tracked ever points INTO the ignored folder:
@@ -25,7 +26,12 @@ namespace Data.Char {
     /// Written by Arknights/Art/Install Placeholder Operator Art.
     /// </summary>
     public class CharArtOverrides : ScriptableObject {
-        public const string ResourcePath = "LocalArt/CharArtOverrides";
+        /// <summary>
+        /// Its bundle. An install made before the art left Resources is found there by the same name, until
+        /// Install Placeholder Operator Art moves it.
+        /// </summary>
+        public const string LoadPath = "LocalArt";
+        public const string AssetName = "CharArtOverrides";
 
         [Serializable]
         public class Entry {
@@ -67,17 +73,27 @@ namespace Data.Char {
         public List<Entry> entries = new List<Entry>();
 
         private static CharArtOverrides loaded;
+#if !UNITY_EDITOR
+        private static bool looked;
+#endif
 
         /// <summary>
         /// 找某个干员的本地美术, 没有就返回 null / The local art for one operator, or null when this
-        /// machine has none. Looked up on every call rather than remembered when absent, so installing
-        /// the art while the Editor is open takes effect without a restart; only a hit is kept.
+        /// machine has none. In the Editor it is looked up on every call while absent, so installing the
+        /// art takes effect without a restart; a phone's content does not change under a running game.
         /// </summary>
         public static Entry For(string charId) {
             if (string.IsNullOrEmpty(charId)) return null;
 
             // 不用 ?? / Explicit check: a destroyed asset compares equal to null but is not null.
-            if (loaded == null) loaded = Resources.Load<CharArtOverrides>(ResourcePath);
+#if UNITY_EDITOR
+            if (loaded == null) loaded = Asset.Find<CharArtOverrides>(LoadPath, AssetName);
+#else
+            if (!looked) {
+                looked = true;
+                loaded = Asset.Find<CharArtOverrides>(LoadPath, AssetName);
+            }
+#endif
             if (loaded == null) return null;
 
             foreach (Entry entry in loaded.entries) {

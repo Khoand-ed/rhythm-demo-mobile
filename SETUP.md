@@ -181,12 +181,13 @@ is deployed again.
 ### Stories
 
 The dialogue around a stage is a plain text file, `Assets/Arknights/Resources/Story/<id>.story`,
-written in any text editor and shipped inside the game:
+written in any text editor and shipped inside the game. A content release carries the scripts too, so a
+new story reaches phones without a new APK:
 
 ```
 // a comment
 @title Resonant Dawn - RD-1        the card shown before the first line
-@bg rhodes_deck                    background from Story/Backgrounds; "none" for none
+@bg rhodes_deck                    background from Assets/Arknights/Backgrounds/Story; "none" for none
 
 AMIYA: Doctor, the signal is back.   #a1f3
 Radio: ...anyone receiving?          #b2c4
@@ -199,7 +200,7 @@ an id once the story has shipped** - `Arknights/Story/Assign Missing Line Ids` w
 line that has none. Unity reports a broken script in the Console the moment it is saved, and
 `Arknights/Story/Story Preview...` lists every script with its problems and plays one in Play Mode.
 `Arknights/Story/Build Story UI` builds the dialogue screen and three placeholder backgrounds;
-replace a PNG in `Story/Backgrounds` with real art of the same name.
+replace a PNG in `Assets/Arknights/Backgrounds/Story` with real art of the same name.
 
 A typo found after release is fixed on the admin page's **Stories** tab, without a build: open the
 script file there, correct the line, save. The game picks it up the next time a story plays. A
@@ -229,7 +230,7 @@ Home's three top-left icons open them, and the admin page has a tab for each:
 
 ### Content releases
 
-The songs, charts and music a device downloads (`Arknights/AssetBundles/Build For Active Target`
+The songs, charts, art and data a device downloads (`Arknights/AssetBundles/Build For Active Target`
 builds one). The admin page's **Content** tab lists the releases uploaded to this server:
 
 - **Seal** checks one: every file is here, its charts and operators are the ones this server judges
@@ -255,6 +256,21 @@ not one you play with. To add a song:
 2. From the commit the APK in use was built from, plus the song, build the release
    (`Arknights/AssetBundles/Build For Active Target`) and publish it. A change to the game's C# needs a
    new APK as well, because a release only fits the code it was built with.
+
+**What a release can change.** All of it with no new APK, as long as no C# changed:
+
+| | In the APK | In every release |
+|---|---|---|
+| Songs, charts, menu music, operator art, story backgrounds | no | yes |
+| Operators and their passives, items, story scripts, banner art, Manufacture lines | yes, for a phone with no release | yes, and the release's is used |
+| Screens (`Resources/Prefab/UI`) | yes | only those marked with `Arknights/AssetBundles/UI Fix/Send Selected Screens` |
+| Scenes, the shared rules in them, Lua, the update and loading screens | yes | no |
+
+An operator's numbers, a new item and a banner also live on the server: deploy it first, as for a song. A
+marked screen brings its own copy of its fonts and sprites (Home: 1.9 MB), so mark only what you fixed. Keep
+the mark while an APK without the fix is in use: a newer APK with the same C# takes the same release, so
+clearing it brings the old screen back to every phone that has not updated. `Build Without Borrowed Art And Music` makes a release with none of the
+other game's art or music in it, to publish should those ever have to come down.
 
 **On the phone.** Once a launch, before the title, the game installs the release its APK brought and then
 asks the server which one is live for its build. If that is another, it downloads what it lacks, checks
@@ -447,9 +463,10 @@ To add menu music: drop your own audio anywhere in the project, run
 
 The operators' animated art and portraits are reference sprites from another game, used while this
 one is built - AMIYA as herself, and three stand-ins for NOVA, ECHO and PULSE. The repository is public, so they are **gitignored** under
-`Assets/Arknights/Resources/LocalArt/` and never committed. Without them the game runs exactly as
+`Assets/Arknights/LocalArt/` and never committed. Without them the game runs exactly as
 before: every operator shows its tracked placeholder, and the rhythm stage and the Home screen
-simply have nobody standing on them.
+simply have nobody standing on them. An install from before 2027 is under `Resources/LocalArt/`, where it
+still works; run the installer once to move it.
 
 To put the art on your machine run `Arknights/Art/Install Placeholder Operator Art`. It remembers
 where the source sprites are (the folder holding `AMIYA/` and `ART/`);
@@ -472,17 +489,18 @@ old cut `portrait.png` is replaced and removed.
 When you have art of your own, put it in the operator's `CharMeta` (tracked) and remove the local
 folder. No code changes: `CharMeta` asks the local registry first and falls back to its own fields.
 
-**A build carries it.** The folder is under `Resources`, so a player built on a machine where the art
-is installed - the APK from `Arknights/Build/Android Development APK` included - packs it, and the
-phone shows the same operators the Editor does. That is deliberate: this is a study project, not one
-that will be published or sold. Gitignored, the art still never reaches the repository; a clone
-builds with the placeholders. To build without it, run `Remove Local Character Art` first.
+**A content release carries it**, one bundle per operator, and with it the development APK, which has a
+release inside. A phone shows the same operators the Editor does. That is deliberate: this is a study
+project, not one that will be published or sold. Gitignored, the art still never reaches the repository; a
+clone builds with the placeholders, and the build says so. To leave it out, and the menu music with it, use
+`Arknights/Build/Android Development APK Without Borrowed Art And Music`; for a release alone,
+`Arknights/AssetBundles/Build Without Borrowed Art And Music`.
 
 ### You do not need to build AssetBundles to run the game
 
 `Asset.Load` falls back to `Resources`, and every UI prefab is committed under
-`Assets/Arknights/Resources/Prefab/UI/`. The songs, their charts and the menu music are
-not under `Resources`: each carries a bundle name, and the Editor loads it from the
+`Assets/Arknights/Resources/Prefab/UI/`. The songs, their charts, the menu music, the
+story backgrounds and the operator art are not under `Resources`: each carries a bundle name, and the Editor loads it from the
 project by that name with nothing built.
 
 A phone gets them from a **content release**: `Arknights/AssetBundles/Build For Active
@@ -785,7 +803,7 @@ python ci/check_meta.py              # every asset has a .meta, no orphans, no d
 python ci/check_beatmaps.py --all --strict
 python ci/check_stories.py --strict  # every story script parses, has line ids, names real backgrounds
 python ci/check_items.py             # server/data/items.json matches the ItemMetas
-python ci/check_content_refs.py      # nothing with a bundle name is also built into the player
+python ci/check_content_refs.py      # nothing with a bundle name is also built into the player by mistake
 python ci/check_repo_hygiene.py      # stray build output, LFS integrity, conflict markers
 ```
 

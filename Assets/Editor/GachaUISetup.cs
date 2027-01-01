@@ -63,13 +63,13 @@ public static class GachaUISetup
     {
         if (!GuardEditMode()) return;
 
-        GachaBannerLibrary library = EnsureData(false, out string dataSummary);
+        EnsureData(false, out string dataSummary);
 
         string path = $"{UiPrefabDir}/{GachaUI.UIName}.prefab";
         bool built = false;
         if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
         {
-            Build(library);
+            Build();
             built = true;
         }
 
@@ -99,7 +99,7 @@ public static class GachaUISetup
 
     /// <summary>
     /// 卡池数据回到默认 / Overwrites the two seeded banners with their defaults, in place, so the
-    /// library and the prefab keep pointing at the same assets.
+    /// library keeps pointing at the same assets.
     /// </summary>
     [MenuItem("Arknights/Gacha/Reset Banner Data To Default", false, 21)]
     public static void ResetBannerData()
@@ -112,7 +112,7 @@ public static class GachaUISetup
 
     // ------------------------------------------------------------------------ data
 
-    private static GachaBannerLibrary EnsureData(bool reset, out string summary)
+    private static void EnsureData(bool reset, out string summary)
     {
         Directory.CreateDirectory(DataDir);
 
@@ -138,7 +138,6 @@ public static class GachaUISetup
         summary = $"event {(eventMade ? "created" : reset ? "reset" : "kept")}, " +
                   $"standard {(standardMade ? "created" : reset ? "reset" : "kept")}, " +
                   $"library {(libraryMade ? "created" : "kept")} ({library.banners.Count} banners)";
-        return library;
     }
 
     /// <summary>
@@ -181,7 +180,7 @@ public static class GachaUISetup
 
     // ---------------------------------------------------------------------- build
 
-    private static void Build(GachaBannerLibrary library)
+    private static void Build()
     {
         GameObject root = new GameObject(GachaUI.UIName,
             typeof(RectTransform), typeof(CanvasGroup), typeof(GachaUI));
@@ -189,7 +188,6 @@ public static class GachaUISetup
         Stretch(rootRect);
 
         GachaUI ui = root.GetComponent<GachaUI>();
-        ui.library = library;
 
         UnityEngine.UI.Image backdrop = NewImage("Backdrop", rootRect, Ink, true);
         Stretch((RectTransform)backdrop.transform);

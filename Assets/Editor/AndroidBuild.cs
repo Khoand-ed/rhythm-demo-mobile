@@ -30,6 +30,17 @@ public static class AndroidBuild
         Build();
     }
 
+    /// <summary>
+    /// 给别人的包 / The same APK with none of the other game's music or art in it, and "-clean" in its name.
+    /// </summary>
+    [MenuItem("Arknights/Build/Android Development APK Without Borrowed Art And Music", false, 1)]
+    public static void BuildCleanDevelopmentApk()
+    {
+        if (Application.isPlaying) { Debug.LogError("Exit Play Mode first."); return; }
+
+        Build(borrowed: false);
+    }
+
     /// <summary>For -executeMethod: exits 0 when the APK was built, 1 otherwise.</summary>
     public static void BatchDevelopmentApk()
     {
@@ -50,7 +61,7 @@ public static class AndroidBuild
         }
     }
 
-    private static bool Build()
+    private static bool Build(bool borrowed = true)
     {
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
             !EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android))
@@ -61,10 +72,16 @@ public static class AndroidBuild
 
         // 没有包就没有歌 / The songs are only in the bundles. Carrying on would hand out an APK with none, or
         // with the ones from the last build, and call it a success.
-        if (!BuildAssetBundles.Build())
+        if (!BuildAssetBundles.Build(borrowed))
         {
             Debug.LogError("[AndroidBuild] No APK: the AssetBundles were not built, and the songs are in them.");
             return false;
+        }
+
+        if (AssetDatabase.GetAssetPathsFromAssetBundle(UiFixes.Bundle).Length > 0)
+        {
+            Debug.Log($"[AndroidBuild] Marked as UI fixes: {UiFixes.Marked()}. This APK has those screens in it, and its release " +
+                      "carries them again. Once no APK without them is in use, clear them: Arknights/AssetBundles/UI Fix/Clear.");
         }
 
         var scenes = new List<string>();
@@ -73,7 +90,7 @@ public static class AndroidBuild
             if (scene.enabled) scenes.Add(scene.path);
         }
 
-        string output = OutputPath;
+        string output = borrowed ? OutputPath : OutputPath.Replace("-dev.apk", "-dev-clean.apk");
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         ForgetGradleApk();
 

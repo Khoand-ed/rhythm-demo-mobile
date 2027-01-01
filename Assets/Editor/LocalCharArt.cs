@@ -12,8 +12,10 @@ namespace Arknights.EditorTools {
     ///
     /// 为什么不进仓库 / The art is another game's sprites, used while this one is built, and the
     /// repository is public - so it must never be committed. Everything lands under
-    /// Assets/Arknights/Resources/LocalArt/, which is gitignored, and is reached through one untracked
-    /// registry (CharArtOverrides) that CharMeta consults first. A clone without the folder falls back
+    /// Assets/Arknights/LocalArt/, which is gitignored, and is reached through one untracked
+    /// registry (CharArtOverrides) that CharMeta consults first. It is not under Resources, so no APK is
+    /// built with it: each operator is a bundle of its own in the content release, and changing one
+    /// operator's art sends a phone that operator alone. An install from before that is moved. A clone without the folder falls back
     /// to the tracked placeholders, with no missing references anywhere. Same shape as the music tools
     /// (ImportMusic): the files stay out of git and a menu item puts them back.
     ///
@@ -36,7 +38,13 @@ namespace Arknights.EditorTools {
     /// if SpineSettings.asset names a default shader that exists.
     /// </summary>
     public static class LocalCharArt {
-        private const string Root = "Assets/Arknights/Resources/LocalArt";
+        private const string Root = "Assets/Arknights/LocalArt";
+        private const string OldRoot = "Assets/Arknights/Resources/LocalArt";
+
+        // 不能叫 localart/<id> / One bundle per operator, and the registry in its own. Not "localart/<id>": a
+        // build writes each bundle as a file by its name, and "localart" cannot be a file and a folder.
+        public const string RegistryBundle = "localart";
+        public const string OperatorBundles = "chars/";
         private const string RegistryPath = Root + "/CharArtOverrides.asset";
         private const string SpineSettingsPath = "Assets/Editor/SpineSettings.asset";
 
@@ -121,9 +129,11 @@ namespace Arknights.EditorTools {
                 return;
             }
 
+            var report = new List<string>();
+            if (!KeepOutOfGit() || !MoveOutOfResources(report)) return;
+
             string source = EditorPrefs.GetString(SourcePref, DefaultSource);
             var ready = new List<Stand>();
-            var report = new List<string>();
 
             foreach (Stand stand in Stands) {
                 string missing = MissingFiles(source, stand);
@@ -214,6 +224,7 @@ namespace Arknights.EditorTools {
 
             AssetDatabase.SaveAssets();
             report.AddRange(RemoveOldCuts(registry, ready));
+            AssignBundles();
             Debug.Log($"[LocalCharArt] Placeholder operator art under {Root}\n" +
                       $"  source root: {source}\n" + string.Join("\n", report) + "\n" +
                       $"  registry {(registryCreated ? "created" : "updated")}: {RegistryPath}\n" +
@@ -229,6 +240,88 @@ namespace Arknights.EditorTools {
 
             EditorPrefs.SetString(SourcePref, picked);
             Debug.Log($"[LocalCharArt] Placeholder art source root is now {picked}");
+        }
+
+        // ---------------------------------------------------------------- bundles
+
+        /// <summary>
+        /// 包名跟着文件夹 / Gives the registry and each operator's folder its bundle name. The .meta files that
+        /// hold the names are as untracked as the art, so every build asks for this again.
+        /// </summary>
+        public static void AssignBundles() {
+            if (!AssetDatabase.IsValidFolder(Root)) return;
+
+            Assign(RegistryPath, RegistryBundle);
+            foreach (string folder in AssetDatabase.GetSubFolders(Root)) {
+                Assign(folder, OperatorBundles + Path.GetFileName(folder).ToLowerInvariant());
+            }
+        }
+
+        /// <summary>Whether the art is still where the APK is built from, left there by an older install.</summary>
+        public static bool IsInResources => AssetDatabase.IsValidFolder(OldRoot);
+
+        /// <summary>The registry is written last and is the only way the game finds the art: a folder alone is half an install.</summary>
+        public static bool IsInstalled => File.Exists(RegistryPath);
+
+        private static void Assign(string path, string bundle) {
+            AssetImporter importer = AssetImporter.GetAtPath(path);
+            if (importer == null || importer.assetBundleName == bundle) return;
+
+            importer.assetBundleName = bundle;
+            importer.SaveAndReimport();
+        }
+
+        /// <summary>
+        /// 每个分支都不收 / Lists the folder in this repository's own exclude file. .gitignore speaks only for the
+        /// branch it is on: check out one from before the move and git would offer the art to the next "add all",
+        /// in a public repository. The exclude file holds for every branch and worktree. False, having said
+        /// why, when it could not be written; the art then stays where it is.
+        /// </summary>
+        private static bool KeepOutOfGit() {
+            string git = Path.GetFullPath(".git");
+            try {
+                // 工作树里 .git 是个文件 / In a worktree .git is a file naming <repository>/.git/worktrees/<name>.
+                if (File.Exists(git)) git = Path.GetFullPath(Path.Combine(File.ReadAllText(git).Replace("gitdir:", "").Trim(), "..", ".."));
+                if (!Directory.Exists(git)) return true; // not a clone: nothing to keep it out of
+
+                string exclude = Path.Combine(git, "info", "exclude");
+                string text = File.Exists(exclude) ? File.ReadAllText(exclude) : "";
+                string[] lines = text.Split('\n');
+                string added = "";
+                foreach (string line in new[] { $"/{Root}/", $"/{Root}.meta" }) {
+                    if (!Array.Exists(lines, l => l.Trim() == line)) added += line + "\n";
+                }
+                if (added.Length == 0) return true;
+
+                Directory.CreateDirectory(Path.GetDirectoryName(exclude));
+                File.AppendAllText(exclude, (text.Length > 0 && !text.EndsWith("\n") ? "\n" : "") + added);
+                return true;
+            } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+                Debug.LogError($"[LocalCharArt] Could not keep {Root} out of git on every branch ({e.Message}), so nothing was " +
+                               $"installed or moved. Add /{Root}/ and /{Root}.meta to .git/info/exclude, then install again.");
+                return false;
+            }
+        }
+
+        // 搬家不重装 / Moved, not installed again: a motion table adjusted by hand goes along, and every GUID
+        // stays. False, having said why, when both folders are there and one would overwrite the other.
+        private static bool MoveOutOfResources(List<string> report) {
+            if (!IsInResources) return true;
+
+            if (AssetDatabase.IsValidFolder(Root)) {
+                Debug.LogError($"[LocalCharArt] The art is in both {OldRoot} and {Root}. Delete the one you do not " +
+                               "want, then install again. Nothing was changed.");
+                return false;
+            }
+
+            string error = AssetDatabase.MoveAsset(OldRoot, Root);
+            if (!string.IsNullOrEmpty(error)) {
+                Debug.LogError($"[LocalCharArt] Could not move {OldRoot} to {Root}: {error}");
+                return false;
+            }
+
+            report.Add($"  moved here from {OldRoot}");
+            return true;
         }
 
         // ------------------------------------------------------------------ paths
@@ -341,14 +434,15 @@ namespace Arknights.EditorTools {
                 return;
             }
 
-            if (!AssetDatabase.IsValidFolder(Root)) {
+            if (!AssetDatabase.IsValidFolder(Root) && !IsInResources) {
                 Debug.Log("[LocalCharArt] There is no local art to remove.");
                 return;
             }
 
-            AssetDatabase.DeleteAsset(Root);
+            if (AssetDatabase.IsValidFolder(Root)) AssetDatabase.DeleteAsset(Root);
+            if (IsInResources) AssetDatabase.DeleteAsset(OldRoot);
             AssetDatabase.Refresh();
-            Debug.Log($"[LocalCharArt] Removed {Root}. Every operator is back on the tracked placeholder art.");
+            Debug.Log("[LocalCharArt] Removed the local art. Every operator is back on the tracked placeholder art.");
         }
 
         // ------------------------------------------------------------------ files

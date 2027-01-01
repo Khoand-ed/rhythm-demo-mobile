@@ -30,7 +30,7 @@ namespace Data.Story {
     /// <code>
     /// // a comment
     /// @title Resonant Dawn - RD-1        the card shown before the first line
-    /// @bg rhodes_deck                    background from Resources/Story/Backgrounds; "none" for none
+    /// @bg rhodes_deck                    background from Assets/Arknights/Backgrounds/Story; "none" for none
     ///
     /// AMIYA: Doctor, the signal is back.   #a1f3
     /// Radio: ...anyone receiving?          #b2c4

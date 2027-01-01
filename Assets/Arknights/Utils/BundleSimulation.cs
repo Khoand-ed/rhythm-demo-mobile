@@ -9,7 +9,7 @@ namespace Tools {
     /// with no bundle built. The names are the ones in the .meta files, which the build reads too, so
     /// what loads here is what the build would put in that bundle.
     ///
-    /// 比AB包先问 / Asked before ABManager. The last release built stays in StreamingAssets after the project
+    /// 代替AB包 / Asked instead of ABManager. The last release built stays in StreamingAssets after the project
     /// moves on, and would otherwise hide the asset as it is now.
     ///
     /// 关掉才测真包 / On by default. The menu Arknights/AssetBundles/Editor Uses Built Bundles turns it
@@ -23,13 +23,17 @@ namespace Tools {
             set => EditorPrefs.SetBool(OffKey, !value);
         }
 
-        // An Editor that downloads its content plays from the download, whatever this is set to.
-        private static bool Active => Enabled && !Manager.ContentIndex.EditorDownloads;
+        /// <summary>
+        /// 项目说了算 / Whether the project itself answers for every bundle. The built ones are then not asked at
+        /// all: they would bring back an asset the project no longer has. An Editor that downloads its content
+        /// plays from the download, whatever <see cref="Enabled"/> is set to.
+        /// </summary>
+        public static bool Active => Enabled && !Manager.ContentIndex.EditorDownloads;
 
         /// <summary>
         /// The asset called <paramref name="name"/> in <paramref name="bundle"/>, or null, without a
         /// word, when the simulation is off or no such asset carries that bundle name: the caller goes
-        /// on to the built bundles and to Resources.
+        /// on to Resources, and when it is off to the built bundles first.
         /// </summary>
         public static T Load<T>(string bundle, string name) where T : Object {
             if (!Active || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return null;
@@ -63,6 +67,24 @@ namespace Tools {
 
             bundle = ContentNames.Normalize(bundle).TrimEnd('/');
             return AssetDatabase.GetAssetPathsFromAssetBundleAndAssetName(bundle, name).Length > 0;
+        }
+
+        /// <summary>
+        /// 安卓的着色器编辑器画不了 / A built bundle holds its shaders compiled for a phone, which the Editor draws
+        /// pink. Gives what came out of one the project's own shaders, by name. Nothing is wrong on a phone.
+        /// </summary>
+        public static void UseEditorShaders(Object asset) {
+            if (asset == null) return;
+
+            foreach (Object needed in EditorUtility.CollectDependencies(new[] { asset })) {
+                if (!(needed is Material material) || material.shader == null) continue;
+
+                // 项目里的不动 / One of the project's own, which has a path. AssetDatabase.Contains says yes to both.
+                if (!string.IsNullOrEmpty(AssetDatabase.GetAssetPath(material))) continue;
+
+                Shader own = Shader.Find(material.shader.name);
+                if (own != null) material.shader = own;
+            }
         }
     }
 }

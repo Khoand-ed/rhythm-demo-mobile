@@ -4,23 +4,33 @@ using UnityEngine;
 namespace Tools {
     public class Asset {
         public static T Load<T>(string path, string name) where T : Object {
-#if UNITY_EDITOR
-            T simulated = BundleSimulation.Load<T>(path, name);
-            if (simulated != null) return simulated;
-#endif
-            T asset = ABManager.Inst().LoadAsset<T>(name, path) ?? Resources.Load<T>(ResourcePath(path, name));
+            T asset = Find<T>(path, name);
             if (asset == null) ReportMissing(path, name);
             return asset;
         }
 
-        public static Object Load(string path, string name) {
+        public static Object Load(string path, string name) => Load<Object>(path, name);
+
+        /// <summary>
+        /// 找不到就安静 / <see cref="Load{T}"/> without the report: for a name that may be nothing, such as a
+        /// story's speaker who is no operator. Never <c>Resources.Load</c> for that - it sees only what the
+        /// APK was built with, and an operator or an item that came with a content release would not exist.
+        ///
+        /// 包先, Resources后 / The bundle goes first. The small data - operators, items, stories, banners -
+        /// is in the APK and again in every release, and the release's is the newer.
+        /// </summary>
+        public static T Find<T>(string path, string name) where T : Object {
 #if UNITY_EDITOR
-            Object simulated = BundleSimulation.Load<Object>(path, name);
-            if (simulated != null) return simulated;
+            if (BundleSimulation.Active) {
+                T simulated = BundleSimulation.Load<T>(path, name);
+                return simulated != null ? simulated : Resources.Load<T>(ResourcePath(path, name));
+            }
 #endif
-            Object asset = ABManager.Inst().LoadAsset<Object>(name, path) ?? Resources.Load(ResourcePath(path, name));
-            if (asset == null) ReportMissing(path, name);
-            return asset;
+            T asset = ABManager.Inst().LoadAsset<T>(name, path);
+#if UNITY_EDITOR
+            BundleSimulation.UseEditorShaders(asset);
+#endif
+            return asset != null ? asset : Resources.Load<T>(ResourcePath(path, name));
         }
 
         public static T[] LoadAll<T>(string path, string name) where T : Object {
@@ -37,7 +47,7 @@ namespace Tools {
         /// </summary>
         public static bool InBundle(string path, string name) {
 #if UNITY_EDITOR
-            if (BundleSimulation.Contains(path, name)) return true;
+            if (BundleSimulation.Active) return BundleSimulation.Contains(path, name);
 #endif
             return ABManager.Inst().Contains(path, name);
         }
