@@ -23,6 +23,34 @@ public sealed class ContentOptions
 
     public static readonly string[] ThisServer = ["/content/"];
 
+    /// <summary>
+    /// 一个开关 / A CDN that fetches from this server's own /content/, tried before <see cref="BaseUrls"/>: the
+    /// one setting a deployment turns. Empty or "off" is none - "off" because a deploy keeps a value that is
+    /// no longer passed, so clearing the variable would leave the CDN on.
+    /// </summary>
+    public string? CdnUrl { get; set; }
+
+    private bool HasCdn => !string.IsNullOrWhiteSpace(CdnUrl) && !string.Equals(CdnUrl.Trim(), "off", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// What a device is told, in order. This server stays behind the CDN: a phone the CDN fails goes on here,
+    /// and every file is checked against its hash wherever it came from.
+    /// </summary>
+    public string[] Addresses()
+    {
+        string[] own = BaseUrls is { Length: > 0 } ? BaseUrls : ThisServer;
+        return HasCdn && CdnUrlIsUsable() ? [CdnUrl!.Trim().TrimEnd('/') + "/", .. own] : own;
+    }
+
+    /// <summary>
+    /// False for an address no phone could fetch from; it is then left out, and the log says so as the API starts.
+    /// Never a reason not to start: a deploy that rolls back keeps the setting, so the version before would
+    /// not start either.
+    /// </summary>
+    public bool CdnUrlIsUsable() =>
+        !HasCdn || (Uri.TryCreate(CdnUrl!.Trim(), UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps
+                    && uri.Query.Length == 0 && uri.Fragment.Length == 0);
+
     /// <summary>The largest single file taken in. A bundle near this is one to split.</summary>
     public long MaxFileBytes { get; set; } = 256L * 1024 * 1024;
 

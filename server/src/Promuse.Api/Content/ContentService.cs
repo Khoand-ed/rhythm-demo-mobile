@@ -44,7 +44,7 @@ public sealed class ContentService(
         return new ContentPointer(live.Version, live.Release.Id.ToString(),
                                   ContentPaths.Manifest(platform, live.Release.ManifestSha256), live.Release.ManifestSha256,
                                   ContentDiff.TotalBytes(manifest), codeHash, manifest.UnityVersion,
-                                  options.Value.BaseUrls is { Length: > 0 } urls ? urls : ContentOptions.ThisServer);
+                                  options.Value.Addresses());
     }
 
     // --------------------------------------------------------------- publishing

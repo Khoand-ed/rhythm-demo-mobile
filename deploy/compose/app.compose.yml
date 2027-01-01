@@ -63,6 +63,8 @@ services:
       # Caddy is the only way in and replaces any X-Forwarded-For a client sends, so the sign-in
       # limit can trust it to name the caller (ForwardedHeadersTests).
       ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      # Empty or "off": phones download the game's content from this API. See README, Putting a CDN in front.
+      Content__CdnUrl: ${CONTENT_CDN_URL:-}
       # The scopes carry the request's trace id into every JSON log line.
       Logging__Console__FormatterOptions__IncludeScopes: "true"
       # 不记每条 SQL / EF Core logs every SQL statement it runs at Information: every query the API

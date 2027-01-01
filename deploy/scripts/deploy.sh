@@ -44,7 +44,7 @@ PROMUSE_ENV="$environment"
 # shellcheck disable=SC2034
 API_IMAGE="$image"
 MONITOR_DB_PASSWORD="$(env_get "$edge_env" MONITOR_DB_PASSWORD)"
-write_env "$envfile" PROMUSE_ENV API_IMAGE DB_PASSWORD JWT_SIGNING_KEY MONITOR_DB_PASSWORD
+write_env "$envfile" PROMUSE_ENV API_IMAGE DB_PASSWORD JWT_SIGNING_KEY MONITOR_DB_PASSWORD '?CONTENT_CDN_URL'
 
 # 只认 .env / The .env alone configures the environment. Compose prefers a variable from the shell
 # over the same one in --env-file, so one passed in by the pipeline - or left exported by anything
@@ -52,6 +52,7 @@ write_env "$envfile" PROMUSE_ENV API_IMAGE DB_PASSWORD JWT_SIGNING_KEY MONITOR_D
 # would bring the failed image back up.
 compose() {
     env -u PROMUSE_ENV -u API_IMAGE -u DB_PASSWORD -u JWT_SIGNING_KEY -u MONITOR_DB_PASSWORD \
+        -u CONTENT_CDN_URL \
         docker compose -f "$DEPLOY_DIR/compose/app.compose.yml" --env-file "$envfile" "$@"
 }
 
