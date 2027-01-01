@@ -828,7 +828,7 @@ public class PromuseDbContext(DbContextOptions<PromuseDbContext> options) : DbCo
             entity.HasData(
                 Banner("event_amiya", 1,
                     new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero),
-                    new DateTimeOffset(2026, 12, 31, 23, 59, 59, TimeSpan.Zero)),
+                    new DateTimeOffset(2027, 12, 31, 23, 59, 59, TimeSpan.Zero)),
                 Banner("standard", 2, null, null));
         });
 
