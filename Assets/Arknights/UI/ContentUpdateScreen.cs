@@ -58,7 +58,7 @@ namespace UI {
             }
 
             dialogButton.onClick.AddListener(Answer);
-            quitYes.onClick.AddListener(Leave);
+            quitYes.onClick.AddListener(BackKey.Leave);
             quitNo.onClick.AddListener(() => quit.SetActive(false));
 
             dialog.SetActive(false);
@@ -133,7 +133,7 @@ namespace UI {
 
         private void Answer() {
             if (answer == null) {
-                Leave();
+                BackKey.Leave();
                 return;
             }
 
@@ -141,14 +141,6 @@ namespace UI {
             TaskCompletionSource<bool> asked = answer;
             answer = null;
             asked.SetResult(true);
-        }
-
-        private static void Leave() {
-#if UNITY_EDITOR
-            Debug.Log("[ContentUpdateScreen] Quit chosen. A build quits here; the Editor keeps playing.");
-#else
-            Application.Quit();
-#endif
         }
     }
 }

@@ -245,11 +245,27 @@ builds one). The admin page's **Content** tab lists the releases uploaded to thi
 The files are kept in `server/src/Promuse.Api/App_Data/content/` (gitignored; `Content:Directory`
 moves it), not in the database.
 
+**Publishing.** `Arknights/Content/Publish Release...` sends a release from `ContentBuild/` to Local,
+Staging or Production, has the server check it, and can make it live. It signs in with an administrator
+account of that server and keeps neither the password nor the session. Use an account made for this,
+not one you play with. To add a song:
+
+1. Import it (`Beatmap/Import All Beatmaps`). Give its stage a Sanity cost: a row for its `stageId` in
+   `PromuseDbContext`'s `Stage` seed, and a migration. Commit, and deploy the server.
+2. From the commit the APK in use was built from, plus the song, build the release
+   (`Arknights/AssetBundles/Build For Active Target`) and publish it. A change to the game's C# needs a
+   new APK as well, because a release only fits the code it was built with.
+
 **On the phone.** Once a launch, before the title, the game installs the release its APK brought and then
 asks the server which one is live for its build. If that is another, it downloads what it lacks, checks
 every file's hash and opens with the new one; a download cut short goes on from there, and the release
 before it stays in use until the new one is whole. With no server to ask, or nothing live for its build,
 it opens with what it has. A build older than the remote config's minimum is told to update.
+
+A release that goes live while the game is open is noticed on Home: the game says so and closes, and the
+next launch downloads it. A ranked run on a chart the server no longer has is refused before any Sanity
+is spent (`CONTENT_OUTDATED`). Settings, GAME DATA, **VERIFY** hashes every file again and has the damaged
+ones downloaded at the next launch.
 
 **In the Editor** Play Mode does none of this. To try it, make a release live on the local server, tick
 `Arknights/AssetBundles/Editor Downloads Content` and press Play in the `StartMenu` scene: the Editor asks

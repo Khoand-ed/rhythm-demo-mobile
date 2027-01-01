@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: Promuse Backend API
-  version: 1.0.0-draft.27
+  version: 1.0.0-draft.28
   summary: Authentication and player state for the Promuse mobile rhythm game.
   description: |
     **Phase 1** authentication, **Phase 2** player state, **Phase 3** the economy -
@@ -1551,7 +1551,8 @@ paths:
       summary: Check a release and mark it fit to go live.
       description: |
         422 lists everything wrong at once, under `files` (not uploaded), `charts` (not the ones this
-        server judges by), `stages` (the campaign or a running event plays a chart it lacks) and
+        server judges by), `stages` (the campaign or a running event plays a chart it lacks, or a chart has
+        no row in the stages table and so no ranked run) and
         `operators` (not this server's ruleset).
       parameters:
         - name: releaseId
@@ -3869,6 +3870,13 @@ components:
           description: |
             Set when the chart is played as this stage of the main campaign. Refused while the stage
             is locked (`STAGE_LOCKED`) or when it plays another chart; never together with eventId.
+        chartSha256:
+          description: |
+            The chart the device holds. When it is not the one this server judges by, the run is refused
+            with 409 `CONTENT_OUTDATED` and nothing is charged. Absent: not checked.
+          oneOf:
+            - $ref: '#/components/schemas/Sha256'
+            - type: 'null'
 
     RunTicket:
       type: object

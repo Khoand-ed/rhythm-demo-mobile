@@ -94,6 +94,13 @@ namespace UI.Sub {
         }
 
         private void Initialization(GroundType type, Mode mode, string message) {
+            // 上一条的按钮不留给这一条 / There is one dialog, and a message can come while another is up. What the
+            // buttons did for that one - quit the game, say - must not happen on this one's OK. Show adds the
+            // closing itself once the fade is over, and the caller adds the rest after this.
+            mode_One_back.onClick.RemoveAllListeners();
+            mode_Two_back.onClick.RemoveAllListeners();
+            mode_Two_enter.onClick.RemoveAllListeners();
+
             this.type = type;
             this.mode = mode;
             this.message.color = GetText();

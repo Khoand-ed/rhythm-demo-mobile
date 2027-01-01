@@ -271,6 +271,10 @@ public static class ApiProblems
         Create(412, ErrorCodes.StateConflict, "Config has moved on",
             $"Someone saved the config first; it is now at version {currentVersion}. Reload it and make the change again.");
 
+    public static ApiProblem ContentOutdated() =>
+        Create(409, ErrorCodes.ContentOutdated, "Game data is out of date",
+            "This song has been updated. Restart the game to download the update, or try again later.");
+
     public static ApiProblem ContentReleaseNotFound() =>
         Create(404, ErrorCodes.ContentReleaseNotFound, "No such content release", "That release has not been registered here.");
 

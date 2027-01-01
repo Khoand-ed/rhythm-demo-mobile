@@ -27,11 +27,17 @@ namespace Promuse.Contracts.Runs
     /// clears the stage, pays its first-clear Orundum and rolls its drops; it is refused while the
     /// stage is locked. Never set together with <paramref name="EventId"/>.
     /// </param>
+    /// <param name="ChartSha256">
+    /// 手里是哪份谱 / The hash of the chart the device is about to play (SongChart.sourceHash). When it is
+    /// not the one the server judges by, the run is refused with CONTENT_OUTDATED before anything is
+    /// charged: played, it could only have been rejected. Null from a build that does not send it.
+    /// </param>
     public sealed record StartRunRequest(
         string StageId,
         string CharacterId,
         string? EventId = null,
-        string? CampaignStageId = null);
+        string? CampaignStageId = null,
+        string? ChartSha256 = null);
 
     /// <summary>
     /// Permission to play one song, and what it cost.

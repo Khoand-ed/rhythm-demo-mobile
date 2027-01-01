@@ -83,6 +83,7 @@ namespace Manager {
         public async void CheckOnHome() {
             await RefreshAsync();
             if (WarnIfBlocked()) return;
+            if (await ContentReleaseChecker.CheckAsync()) return;
 
             RemoteConfig config = Current;
             string text = config?.Document?.Announcement;

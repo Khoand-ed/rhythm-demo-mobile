@@ -205,12 +205,13 @@ namespace Arknights.EditorTools {
         }
 
         /// <summary>
-        /// Keeps the last few releases. Only folders named the way this tool names them, and one that will not
+        /// Keeps the last few releases, and every one that was ever made live. Only folders named the way this tool names them, and one that will not
         /// go is no reason to call the new release a failure.
         /// </summary>
         private static void RemoveOldReleases() {
             foreach (string folder in Directory.GetDirectories(BuildFolder)
-                         .Where(path => ReleaseName.IsMatch(Path.GetFileName(path)))
+                         .Where(path => ReleaseName.IsMatch(Path.GetFileName(path)) &&
+                                        !File.Exists(Path.Combine(path, ContentReleaseWriter.PublishedFile)))
                          .OrderByDescending(Path.GetFileName, StringComparer.Ordinal).Skip(ReleasesKept)) {
                 try {
                     Directory.Delete(folder, true);

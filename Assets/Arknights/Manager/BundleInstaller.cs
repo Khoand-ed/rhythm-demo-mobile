@@ -102,7 +102,7 @@ namespace Manager {
                 }
             }
 
-            if (failed > 0 || !ContentInstall.Commit(folder, release, shipped)) {
+            if (failed > 0 || !ContentInstall.Commit(folder, release, shipped, tidy: false)) {
                 Debug.LogError($"[BundleInstaller] The build's content is not all installed ({failed} file(s) missing); " +
                                "the next launch goes on from here.");
                 yield break;
