@@ -6,6 +6,7 @@ using Promuse.Api.Infrastructure;
 using Promuse.Api.Leaderboards;
 using Promuse.Api.Missions;
 using Promuse.Api.Players;
+using Promuse.Contracts.Content;
 using Promuse.Contracts.Players;
 using Promuse.Contracts.Missions;
 using Promuse.Contracts.Runs;
@@ -46,13 +47,20 @@ public sealed class RunService(
     /// Set when the song is played as that stage of the main campaign; checked the same way, before
     /// anything is charged. Never together with <paramref name="eventId"/>.
     /// </param>
+    /// <param name="chartSha256">
+    /// The chart the device holds. Another than this server's would be played note for note and then
+    /// rejected, so it is refused here, where it costs nothing. Null - a build that does not say - is let
+    /// through, as is a stage this server has no chart for: the review already knows what to do with both.
+    /// </param>
     public async Task<Outcome<RunTicket>> StartAsync(
-        Guid accountId, string stageId, string characterId, string? eventId, string? campaignStageId, CancellationToken ct)
+        Guid accountId, string stageId, string characterId, string? eventId, string? campaignStageId, string? chartSha256,
+        CancellationToken ct)
     {
         var errors = new Dictionary<string, string[]>();
         if (string.IsNullOrWhiteSpace(stageId)) errors["stageId"] = ["Required."];
         if (string.IsNullOrWhiteSpace(characterId)) errors["characterId"] = ["Required."];
         if (eventId is not null && campaignStageId is not null) errors["campaignStageId"] = ["A run is an event stage or a campaign stage, not both."];
+        if (chartSha256 is not null && !ContentHash.IsHash(chartSha256)) errors["chartSha256"] = ["A lower-case SHA-256."];
 
         if (errors.Count > 0) return Outcome<RunTicket>.Fail(ApiProblems.ValidationFailed(errors));
 
@@ -61,6 +69,11 @@ public sealed class RunService(
             .FirstOrDefaultAsync(s => s.StageId == stageId && s.IsActive, ct);
 
         if (stage is null) return Outcome<RunTicket>.Fail(ApiProblems.StageNotFound(stageId));
+
+        if (chartSha256 is not null && gameData.ChartHashes.TryGetValue(stage.StageId, out string? mine) && mine != chartSha256)
+        {
+            return Outcome<RunTicket>.Fail(ApiProblems.ContentOutdated());
+        }
 
         // 只能用自己有的 / Only an operator the player owns. Their modifiers are part of what the
         // result is checked against, so this is the check that makes the operator on the run

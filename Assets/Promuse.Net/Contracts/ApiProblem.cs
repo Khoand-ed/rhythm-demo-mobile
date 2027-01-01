@@ -232,6 +232,12 @@ namespace Promuse.Contracts
         /// </summary>
         public const string FeatureDisabled = "FEATURE_DISABLED";
 
+        /// <summary>
+        /// The chart the device holds is not the one the server judges by. Nothing was charged; restarting
+        /// the game downloads the current content, when there is any for its build.
+        /// </summary>
+        public const string ContentOutdated = "CONTENT_OUTDATED";
+
         /// <summary>No content release by that id. An administrator's error; a device never sees it.</summary>
         public const string ContentReleaseNotFound = "CONTENT_RELEASE_NOT_FOUND";
 
