@@ -23,13 +23,16 @@ namespace Tools {
             set => EditorPrefs.SetBool(OffKey, !value);
         }
 
+        // An Editor that downloads its content plays from the download, whatever this is set to.
+        private static bool Active => Enabled && !Manager.ContentIndex.EditorDownloads;
+
         /// <summary>
         /// The asset called <paramref name="name"/> in <paramref name="bundle"/>, or null, without a
         /// word, when the simulation is off or no such asset carries that bundle name: the caller goes
         /// on to the built bundles and to Resources.
         /// </summary>
         public static T Load<T>(string bundle, string name) where T : Object {
-            if (!Enabled || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return null;
+            if (!Active || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return null;
 
             bundle = ContentNames.Normalize(bundle).TrimEnd('/');
 
@@ -56,7 +59,7 @@ namespace Tools {
 
         /// <summary>Whether <see cref="Load{T}"/> would find an asset by that name, of whatever type.</summary>
         public static bool Contains(string bundle, string name) {
-            if (!Enabled || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return false;
+            if (!Active || string.IsNullOrWhiteSpace(bundle) || string.IsNullOrEmpty(name)) return false;
 
             bundle = ContentNames.Normalize(bundle).TrimEnd('/');
             return AssetDatabase.GetAssetPathsFromAssetBundleAndAssetName(bundle, name).Length > 0;
