@@ -56,7 +56,8 @@ public class SmallDataTests
         Assert.That(Asset.Find<CharMeta>(GameSettings.CHAR_META_PATH, "AMIYA"), Is.Not.Null);
         Assert.That(Asset.Find<ItemMeta>(GameSettings.ITEM_META_PATH, "1"), Is.Not.Null);
         Assert.That(StoryManager.Exists("campaign_1_1_before"), Is.True);
-        Assert.That(StoryManager.Background("rhodes_deck"), Is.Not.Null);
+        // 只问有没有 / Asked for by name and not loaded: CI does not fetch the pictures themselves from LFS.
+        Assert.That(Asset.InBundle(StoryManager.BackgroundFolder, "rhodes_deck"), Is.True);
         Assert.That(GachaBannerLibrary.Load().banners, Is.Not.Empty.And.All.Not.Null);
     }
 
