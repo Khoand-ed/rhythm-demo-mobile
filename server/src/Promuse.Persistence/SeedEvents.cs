@@ -34,7 +34,7 @@ public static class SeedEvents
         Description: "AMIYA's headhunting banner is open, and Rhodes Island is celebrating. Check in every " +
                      "day, clear the festival charts for Event Tokens, and spend them in the festival shop.",
         StartsAt: new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero),
-        EndsAt: new DateTimeOffset(2026, 12, 31, 23, 59, 59, TimeSpan.Zero),
+        EndsAt: new DateTimeOffset(2027, 12, 31, 23, 59, 59, TimeSpan.Zero),
         IsActive: true,
         CurrencyItemId: EventTokenItemId,
         BannerId: "event_amiya",
