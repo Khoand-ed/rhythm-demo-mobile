@@ -9,7 +9,7 @@ phone:
   1. Every line is "SPEAKER: text" or "> narration", says something, and fits
      in 500 characters - what the admin page can store as a correction.
   2. Directives are @title (once) and @bg <name>|none, and every background a
-     script names exists under Story/Backgrounds.
+     script names exists under Assets/Arknights/Backgrounds/Story.
   3. Line ids (#a1f3 - 4 to 8 lower-case letters and digits) are unique within
      a script. With --strict a line without one is an error: it could never be
      corrected from the admin page once shipped.
@@ -25,7 +25,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STORY_DIR = ROOT / "Assets" / "Arknights" / "Resources" / "Story"
-BACKGROUND_DIR = STORY_DIR / "Backgrounds"
+BACKGROUND_DIR = ROOT / "Assets" / "Arknights" / "Backgrounds" / "Story"
 SEEDS = [ROOT / "server" / "src" / "Promuse.Persistence" / name for name in ("SeedEvents.cs", "SeedCampaign.cs")]
 
 STORY_ID = re.compile(r"^[a-z0-9_]{1,64}$")

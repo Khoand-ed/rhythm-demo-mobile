@@ -5,6 +5,7 @@ using Data.Story;
 using DG.Tweening;
 using Settings;
 using TMPro;
+using Tools;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -289,12 +290,12 @@ namespace UI.Sub {
         }
 
         /// <summary>
-        /// The operator a speaker names, if it names one. Asked of Resources first so a speaker who is
+        /// The operator a speaker names, if it names one. Looked for first so a speaker who is
         /// not an operator ("Radio", "???") is not reported as a missing asset.
         /// </summary>
         private static CharMeta Operator(string speaker) {
             if (string.IsNullOrEmpty(speaker)) return null;
-            if (Resources.Load<CharMeta>(GameSettings.CHAR_META_PATH + "/" + speaker) == null) return null;
+            if (Asset.Find<CharMeta>(GameSettings.CHAR_META_PATH, speaker) == null) return null;
             return CharManager.Inst().GetMeta(speaker);
         }
 

@@ -8,6 +8,7 @@ using Promuse.Contracts.Players;
 using Promuse.Net;
 using Settings;
 using TMPro;
+using Tools;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -237,13 +238,13 @@ namespace UI.Sub {
                   until.ToLocalTime().ToString("yyyy-M-d HH:mm", CultureInfo.InvariantCulture) + ".";
 
         /// <summary>
-        /// 只认有元数据的干员 / Only an id with a meta in Resources: asking CharManager for anything
+        /// 只认有元数据的干员 / Only an id with a meta on this device: asking CharManager for anything
         /// else reports a missing asset, and a card from a newer server may name an operator this
         /// build has never heard of.
         /// </summary>
         private static CharMeta Meta(string characterId) {
             if (string.IsNullOrEmpty(characterId)) return null;
-            if (Resources.Load<CharMeta>(GameSettings.CHAR_META_PATH + "/" + characterId) == null) return null;
+            if (Asset.Find<CharMeta>(GameSettings.CHAR_META_PATH, characterId) == null) return null;
             return CharManager.Inst().GetMeta(characterId);
         }
 

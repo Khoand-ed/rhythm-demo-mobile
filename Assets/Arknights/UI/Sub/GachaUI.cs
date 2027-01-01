@@ -40,8 +40,9 @@ namespace UI.Sub {
         private static readonly Color OrundumGem = new Color(0.86f, 0.30f, 0.45f, 1f);
         private static readonly Color PermitGem = new Color(0.36f, 0.80f, 0.86f, 1f);
 
-        [Header("数据 / Art for each banner the server may list, matched by bannerId")]
-        public GachaBannerLibrary library;
+        // 按名字读 / The art for each banner the server may list, matched by bannerId. By name rather than in the
+        // prefab, where it would stay the APK's own list: see GachaBannerLibrary.
+        private GachaBannerLibrary library;
 
         [Header("顶栏 / Top bar")]
         public Button backButton;
@@ -236,6 +237,7 @@ namespace UI.Sub {
         private void RebuildTabs() {
             List<GachaBanner> next = new List<GachaBanner>();
 
+            if (library == null) library = GachaBannerLibrary.Load();
             if (library != null) {
                 foreach (GachaBanner banner in library.banners) {
                     if (banner != null && GachaManager.Inst().Rules(banner.bannerId) != null) next.Add(banner);

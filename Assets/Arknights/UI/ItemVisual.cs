@@ -4,6 +4,7 @@ using System.Globalization;
 using Data.Char;
 using Data.Item;
 using Settings;
+using Tools;
 using UnityEngine;
 
 namespace UI {
@@ -37,12 +38,12 @@ namespace UI {
         }
 
         /// <summary>
-        /// An operator's avatar, if the id names one. Asked of Resources first so a name that is not an
+        /// An operator's avatar, if the id names one. Looked for first so a name that is not an
         /// operator is not reported as a missing asset.
         /// </summary>
         public static Sprite Avatar(string characterId) {
             if (string.IsNullOrEmpty(characterId)) return null;
-            if (Resources.Load<CharMeta>(GameSettings.CHAR_META_PATH + "/" + characterId) == null) return null;
+            if (Asset.Find<CharMeta>(GameSettings.CHAR_META_PATH, characterId) == null) return null;
 
             CharMeta meta = CharManager.Inst().GetMeta(characterId);
             return meta == null ? null : meta.GetAvatar() != null ? meta.GetAvatar() : meta.GetImage();
