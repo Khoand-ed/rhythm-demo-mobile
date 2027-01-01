@@ -35,14 +35,18 @@ namespace Manager {
         /// manifest is written last, and only then do the files nothing needs any more go. False, with the
         /// release before it untouched, when a file is missing or the manifest cannot be written.
         /// </summary>
-        public static bool Commit(string folder, ContentManifest release, byte[] manifestBytes) {
+        /// <param name="tidy">
+        /// False leaves the files the release does not name. They may be most of a newer one that only lost a
+        /// file: the updater fetches that file, and clears up when it knows what is not needed.
+        /// </param>
+        public static bool Commit(string folder, ContentManifest release, byte[] manifestBytes, bool tidy = true) {
             foreach (ContentFile file in release.Files) {
                 if (!ContentIndex.IsHeld(folder, file)) return false;
             }
 
             if (!Save(Path.Combine(folder, ContentIndex.ManifestFile), manifestBytes)) return false;
 
-            RemoveUnneeded(folder, release);
+            if (tidy) RemoveUnneeded(folder, release);
             return true;
         }
 

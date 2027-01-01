@@ -433,6 +433,77 @@ public class ContentUpdaterTests
                       "a new APK's code cannot play the old release");
     }
 
+    // ------------------------------------------------------- while the game is open
+
+    private static ContentPointer Pointer(string manifest, string code, string unity = Unity) =>
+        new ContentPointer(2, "r", "path", manifest, 1, code, unity, new[] { "/content/" });
+
+    [Test]
+    public void OnlyAReleaseThisBuildCanTake_AndDoesNotHave_IsNews()
+    {
+        var build = new BuildInfo { codeHash = Code, unityVersion = Unity };
+        string held = new string('1', 64), next = new string('2', 64);
+
+        Assert.IsTrue(ContentReleaseChecker.IsNewer(new ContentCheck(ContentAnswer.Release, Pointer(next, Code)), held, build));
+        Assert.IsFalse(ContentReleaseChecker.IsNewer(new ContentCheck(ContentAnswer.Release, Pointer(held, Code)), held, build));
+        Assert.IsFalse(ContentReleaseChecker.IsNewer(new ContentCheck(ContentAnswer.Release, Pointer(next, new string('d', 64))), held, build));
+        Assert.IsFalse(ContentReleaseChecker.IsNewer(new ContentCheck(ContentAnswer.Release, Pointer(next, Code, "7000.0.0f1")), held, build));
+        foreach (ContentAnswer answer in new[] { ContentAnswer.UpToDate, ContentAnswer.NoRelease, ContentAnswer.Unreachable, ContentAnswer.Outdated })
+        {
+            Assert.IsFalse(ContentReleaseChecker.IsNewer(new ContentCheck(answer), held, build), answer.ToString());
+        }
+    }
+
+    /// <summary>Same size, other bytes: what a launch does not see, and the player's VERIFY is for.</summary>
+    [UnityTest]
+    public IEnumerator Verifying_FindsWhatALaunchCannot_AndTheNextLaunchFetchesIt()
+    {
+        ContentManifest release = GoLive(("songs/a/audio", Long), ("songs/library", "lib"));
+        yield return Run(opens: true);
+
+        File.WriteAllText(ContentIndex.PathIn(folder, release.Files[1]), "LIB");
+        Assert.IsTrue(ContentIndex.Read(folder).IsComplete());
+
+        float share = 0;
+        Task<IReadOnlyList<ContentFile>> check = ContentVerifier.FindDamagedAsync(folder, release, s => share = s);
+        while (!check.IsCompleted) yield return null;
+
+        Assert.AreEqual("songs/library", check.Result.Single().Name);
+        Assert.AreEqual(1f, share);
+
+        ContentVerifier.Discard(folder, check.Result);
+        view = new Script();
+        yield return Run(opens: true);
+
+        Assert.AreEqual("lib", Installed("songs/library"));
+        Assert.AreEqual((1, 2), (Fetched(Long), Fetched("lib")));
+    }
+
+    /// <summary>
+    /// One damaged file of a later download: the APK's release is playable meanwhile, and the rest of the
+    /// later one is still there to go on from.
+    /// </summary>
+    [UnityTest]
+    public IEnumerator PuttingTheApksReleaseBack_KeepsTheLaterOnesFiles()
+    {
+        ContentManifest later = GoLive(("songs/a/audio", Long), ("songs/library", "lib2"));
+        yield return Run(opens: true);
+        ContentVerifier.Discard(folder, new[] { later.Files[1] });
+
+        // What BundleInstaller does when the release in use is not whole.
+        ContentManifest shipped = Release(Code, ("songs/library", "shipped"));
+        ContentInstall.Save(ContentIndex.PathIn(folder, shipped.Files[0]), Bytes("shipped"));
+        Assert.IsTrue(ContentInstall.Commit(folder, shipped, ContentJson.Write(shipped), tidy: false));
+        Assert.IsTrue(ContentIndex.Read(folder).IsComplete());
+
+        view = new Script();
+        yield return Run(opens: true);
+
+        Assert.AreEqual((Long, "lib2"), (Installed("songs/a/audio"), Installed("songs/library")));
+        Assert.AreEqual((1, 2), (Fetched(Long), Fetched("lib2")));
+        Assert.AreEqual(2, Directory.GetFiles(Path.Combine(folder, "files")).Length, "what neither needs is gone");
+    }
+
     // ------------------------------------------------------------------- the screen
 
     [Test]

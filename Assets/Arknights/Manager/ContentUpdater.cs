@@ -97,7 +97,9 @@ namespace Manager {
                     return null;
 
                 case ContentAnswer.NoRelease:
-                    return held != null ? null : "Game data for this version is not available yet. Please try again later.";
+                    if (held == null) return "Game data for this version is not available yet. Please try again later.";
+                    TidyUp(held);
+                    return null;
 
                 case ContentAnswer.Release:
                     return await TakeAsync(check.Pointer, held);

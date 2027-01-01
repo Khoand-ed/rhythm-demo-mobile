@@ -13,12 +13,15 @@ namespace Manager {
     public static class ContentBoot {
         private static bool done;
 
-        public static bool Needed {
+        public static bool Needed => !done && Downloads;
+
+        /// <summary>This game gets its content from a server: a phone, or an Editor set to do as one.</summary>
+        public static bool Downloads {
             get {
 #if UNITY_EDITOR
-                return !done && ContentIndex.EditorDownloads;
+                return ContentIndex.EditorDownloads;
 #elif UNITY_ANDROID || UNITY_IOS
-                return !done;
+                return true;
 #else
                 return false;
 #endif
