@@ -27,6 +27,10 @@ import sys
 SHOULD_NOT_BE_TRACKED = [
     "Library/*", "Temp/*", "Obj/*", "obj/*", "Build/*", "Builds/*", "Logs/*",
     "ContentBuild/*", "Assets/StreamingAssets/*",
+    # Another game's art and music, in a public repository.
+    "Assets/Arknights/LocalArt/*", "Assets/Arknights/LocalArt.meta",
+    "Assets/Arknights/Resources/LocalArt/*", "Assets/Arknights/Resources/LocalArt.meta",
+    "Assets/Arknights/Audio/*", "Assets/Arknights/Audio.meta",
     "UserSettings/*", "MemoryCaptures/*", "Recordings/*",
     "*.csproj", "*.unityproj", "*.sln", "*.slnx", "*.suo", "*.user", "*.userprefs",
     "*.pidb", "*.booproj", "*.svd", "*.pdb", "*.mdb", "*.opendb", "*.VC.db",

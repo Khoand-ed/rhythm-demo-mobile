@@ -31,6 +31,7 @@ namespace Arknights.EditorTools {
         private const string RawFolder = BuildFolder + "/raw";
         private const string LibraryBundle = "songs/library";
         private const string OperatorFolder = "Assets/Arknights/Resources/Meta/Char";
+        private const string MusicBundles = "audio/music/";
         private const int ReleasesKept = 3;
 
         private static readonly Regex ReleaseName = new Regex(@"^\d{8}-\d{6}$");
@@ -42,19 +43,42 @@ namespace Arknights.EditorTools {
             Build();
         }
 
+        /// <summary>
+        /// 只含自己的东西 / A release with nothing borrowed in it: no menu music and no reference art of another
+        /// game's. The operators show this project's placeholders and the menus are silent. To publish in
+        /// place of the one that is live, should either ever have to come down.
+        /// </summary>
+        [MenuItem("Arknights/AssetBundles/Build Without Borrowed Art And Music", false, 3)]
+        private static void BuildCleanFromMenu() {
+            if (Application.isPlaying) { Debug.LogError("Exit Play Mode first."); return; }
+
+            Build(borrowed: false);
+        }
+
         /// <summary>False when no release was built; the console says why, and the one before it is still in place.</summary>
-        public static bool Build() {
+        /// <param name="borrowed">False leaves out the menu music and the reference art, which are not this project's.</param>
+        public static bool Build(bool borrowed = true) {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android) {
                 Debug.LogError("[BuildAssetBundles] Switch the build target to Android first: a release is built for " +
                                "Android only, and the code hash in it is read for the active target.");
                 return false;
             }
 
-            string[] names = ContentBundles();
+            LocalCharArt.AssignBundles();
+
+            string[] names = ContentBundles().Where(name => borrowed || !IsBorrowed(name)).ToArray();
             string[] invalid = names.Where(name => !ContentNames.IsValid(name)).ToArray();
             if (invalid.Length > 0) {
                 Debug.LogError("[BuildAssetBundles] These cannot be bundle names; use only a-z, 0-9, '_', '-', '.' and '/': " +
                                string.Join(", ", invalid));
+                return false;
+            }
+
+            // 文件和文件夹不能同名 / Each bundle is written as a file by its name: "story" and "story/art" cannot both be.
+            string[] nested = names.Where(name => names.Any(other => name.StartsWith(other + "/"))).ToArray();
+            if (nested.Length > 0) {
+                Debug.LogError("[BuildAssetBundles] These are inside the name of another bundle, which is a file there; " +
+                               "rename one of each pair: " + string.Join(", ", nested));
                 return false;
             }
 
@@ -65,9 +89,30 @@ namespace Arknights.EditorTools {
             }
 
             // 菜单音乐不在仓库 / The menu music is not in the repository, so a fresh clone has none to build.
-            if (!names.Any(name => name.StartsWith("audio/music/"))) {
+            if (borrowed && !names.Any(name => name.StartsWith(MusicBundles))) {
                 Debug.LogWarning("[BuildAssetBundles] No menu music on this machine (Assets/Arknights/Audio): this " +
                                  "release has none, and neither will a phone that takes it.");
+            }
+
+            if (!borrowed && LocalCharArt.IsInResources) {
+                // APK里的盖不掉 / With no such bundle the game looks in Resources, and finds it there.
+                Debug.LogError("[BuildAssetBundles] The operators' art is under Resources, so an APK built here has it inside and " +
+                               "shows it whatever release is live. Run Arknights/Art/Install Placeholder Operator Art to move it, " +
+                               "then build; an APK built before that has to be replaced, not only its release.");
+                return false;
+            }
+
+            if (LocalCharArt.IsInResources) {
+                Debug.LogWarning("[BuildAssetBundles] The operators' art is still under Resources, where the APK takes it from " +
+                                 "and a release cannot change it. Arknights/Art/Install Placeholder Operator Art moves it.");
+            } else if (borrowed && !LocalCharArt.IsInstalled) {
+                Debug.LogWarning("[BuildAssetBundles] No operator art on this machine: a phone that takes this release shows " +
+                                 "the placeholders, even where the one before it had the art.");
+            }
+
+            string[] fixes = AssetDatabase.GetAssetPathsFromAssetBundle(UiFixes.Bundle);
+            if (fixes.Length > 0) {
+                Debug.Log($"[BuildAssetBundles] Screens in this release, over the APK's own: {string.Join(", ", fixes.Select(Path.GetFileNameWithoutExtension))}.");
             }
 
             try {
@@ -121,6 +166,9 @@ namespace Arknights.EditorTools {
             AssetDatabase.GetAllAssetBundleNames()
                 .Where(name => AssetDatabase.GetAssetPathsFromAssetBundle(name).Any(path => path.StartsWith("Assets/")))
                 .OrderBy(name => name, StringComparer.Ordinal).ToArray();
+
+        private static bool IsBorrowed(string name) =>
+            name.StartsWith(MusicBundles) || name == LocalCharArt.RegistryBundle || name.StartsWith(LocalCharArt.OperatorBundles);
 
         /// <summary>The manifest but for its files; null, having said why, when the project is not fit to release.</summary>
         private static ContentManifest Header() {
