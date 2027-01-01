@@ -34,6 +34,44 @@ public sealed class ContentStoreTests : IDisposable
         Assert.Equal(["https://cdn.example/"], options.BaseUrls);
     }
 
+    // 关掉就要真的关 / "off" has to mean off: it is how a deployment that once had a CDN stops using it.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("off")]
+    [InlineData(" OFF ")]
+    public void WithoutACdn_ADeviceFetchesFromThisServer(string? cdn)
+    {
+        var options = new ContentOptions { CdnUrl = cdn };
+
+        Assert.Equal(["/content/"], options.Addresses());
+        Assert.True(options.CdnUrlIsUsable());
+    }
+
+    [Theory]
+    [InlineData("https://promuse.b-cdn.net/content/")]
+    [InlineData("https://promuse.b-cdn.net/content")]
+    public void ACdn_GoesFirst_AndThisServerStaysBehindIt(string cdn)
+    {
+        var options = new ContentOptions { CdnUrl = cdn };
+
+        Assert.Equal(["https://promuse.b-cdn.net/content/", "/content/"], options.Addresses());
+        Assert.True(options.CdnUrlIsUsable());
+    }
+
+    [Theory]
+    [InlineData("http://cdn.example/content/")]
+    [InlineData("cdn.example/content/")]
+    [InlineData("/content/")]
+    [InlineData("https://cdn.example/content/?token=1")]
+    public void ACdnAddressNoPhoneCouldUse_IsLeftOut(string cdn)
+    {
+        var options = new ContentOptions { CdnUrl = cdn };
+
+        Assert.False(options.CdnUrlIsUsable());
+        Assert.Equal(["/content/"], options.Addresses());
+    }
+
     [Fact]
     public async Task AFileOverTheLimit_IsRefused_AndLeavesNothing()
     {

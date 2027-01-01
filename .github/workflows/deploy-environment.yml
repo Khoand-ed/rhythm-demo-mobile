@@ -164,6 +164,8 @@ jobs:
           # This environment's own.
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           JWT_SIGNING_KEY: ${{ secrets.JWT_SIGNING_KEY }}
+          # Optional: a CDN in front of the content (deploy/README.md), or "off".
+          CONTENT_CDN_URL: ${{ vars.CONTENT_CDN_URL }}
         run: |
           export SSH_KEY_FILE="$RUNNER_TEMP/deploy_key" KNOWN_HOSTS_FILE="$RUNNER_TEMP/known_hosts"
           (umask 077; printf '%s\n' "$VM_SSH_KEY" > "$SSH_KEY_FILE")

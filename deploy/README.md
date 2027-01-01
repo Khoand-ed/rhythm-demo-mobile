@@ -228,6 +228,26 @@ The backups live on the VM's own disk, so they protect against mistakes - a bad 
 scp deploy@<vm-ip>:/srv/promuse/backups/production/<file> .
 ```
 
+### Putting a CDN in front
+
+Not needed until the VM's traffic is a problem: a full download is about 30 MB, and an update only what
+changed. Any CDN that pulls from an address works - a Bunny pull zone needs no domain of your own, Cloudflare
+does.
+
+1. Make a pull zone whose origin is `https://<the environment's host>`. Forward the `Range` header or let the
+   zone cache whole files, and keep the origin's `Cache-Control`: files are named by their hash and never change.
+2. Check it: `curl -I https://<zone>/content/android/files/<a hash from the manifest>` answers 200 with the
+   file's length.
+3. `gh variable set CONTENT_CDN_URL --env staging --body "https://<zone>/content/"`, then deploy that
+   environment. An address that is not `https` is not used, and the API's log says so as it starts.
+
+Phones try the CDN first and this server when it fails, and check every file's hash either way, so a CDN can
+slow a download but not change it. Only files go through it: which release is live is always asked of the API.
+To stop using it set the variable to `off` and deploy; **deleting the variable is not enough**, because the VM
+keeps the last value it was given.
+
+Files of a release that had to be taken down stay in the CDN's cache: purge the zone as well.
+
 ### Logs and state
 
 ```bash

@@ -68,7 +68,7 @@ tar -C "$here" --exclude=./local --exclude=.env -czf - . | ssh "${ssh_args[@]}" 
 # ------------------------------------------------------------------------- 2. the deploy
 
 passed=(STAGING_HOST PRODUCTION_HOST GRAFANA_HOST ACME_EMAIL GRAFANA_ADMIN_PASSWORD DISCORD_WEBHOOK_URL
-        MONITOR_DB_PASSWORD DUCKDNS_DOMAINS DUCKDNS_TOKEN DB_PASSWORD JWT_SIGNING_KEY)
+        MONITOR_DB_PASSWORD DUCKDNS_DOMAINS DUCKDNS_TOKEN DB_PASSWORD JWT_SIGNING_KEY CONTENT_CDN_URL)
 
 # 整段先读完 / The VM's bash reads this script from the SSH session's input, and a command it runs
 # would read the same input: `docker compose run` and `exec` in deploy.sh would swallow every line

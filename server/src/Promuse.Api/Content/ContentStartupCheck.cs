@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Options;
 using Promuse.Api.Infrastructure;
 using Promuse.Contracts.Content;
 
@@ -12,12 +13,18 @@ namespace Promuse.Api.Content;
 /// </summary>
 public sealed class ContentStartupCheck(
     IServiceScopeFactory scopes, ContentStore store, TimeProvider clock, PromuseMetrics metrics,
-    ILogger<ContentStartupCheck> log) : BackgroundService
+    IOptions<ContentOptions> options, ILogger<ContentStartupCheck> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Off the startup path, so a slow database does not hold the first request back.
         await Task.Yield();
+
+        if (!options.Value.CdnUrlIsUsable())
+        {
+            log.LogError("Content:CdnUrl '{CdnUrl}' is not used: it must be an https address such as " +
+                         "https://cdn.example/content/, or \"off\". Devices download from this server.", options.Value.CdnUrl);
+        }
 
         try
         {
