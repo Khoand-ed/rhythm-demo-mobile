@@ -262,9 +262,16 @@ not one you play with. To add a song:
 | | In the APK | In every release |
 |---|---|---|
 | Songs, charts, menu music, operator art, story backgrounds | no | yes |
-| Operators and their passives, items, story scripts, banner art, Manufacture lines | yes, for a phone with no release | yes, and the release's is used |
+| Operators and their passives, items, story scripts, banner art, Manufacture lines, Lua | yes, for a phone with no release | yes, and the release's is used |
 | Screens (`Resources/Prefab/UI`) | yes | only those marked with `Arknights/AssetBundles/UI Fix/Send Selected Screens` |
-| Scenes, the shared rules in them, Lua, the update and loading screens | yes | no |
+| Scenes, the shared rules in them, the update and loading screens | yes | no |
+
+**Fixing Lua** is how the Home and Roster screens' behaviour is changed without an APK. Edit the script, try it
+in the Editor, then build from the commit the APK in use was built from, plus the fix, and publish. The build
+compiles every script and makes no release while one is broken. It cannot tell that a script does the wrong
+thing: activate the release on Staging first. If one gets out that stops Home from opening, activate the
+release before it: the update runs before any Lua, so the next launch repairs the phone. A fix can only call
+C# and engine members the APK already has.
 
 An operator's numbers, a new item and a banner also live on the server: deploy it first, as for a song. A
 marked screen brings its own copy of its fonts and sprites (Home: 1.9 MB), so mark only what you fixed. Keep
@@ -821,6 +828,6 @@ no Unity licence and no secrets.
 | | |
 |---|---|
 | Renaming the product or company in Player Settings | `persistentDataPath` is derived from them, so what the Editor saved - the session, the settings files - is left behind under the old name |
-| Editing Lua under `Assets/Arknights/Resources/LuaScripts/` | Takes effect immediately in the Editor (it reads from disk first); a device reads the copy built into the player, so rebuild the player before testing on a phone |
+| Editing Lua under `Assets/Arknights/Resources/LuaScripts/` | Takes effect immediately in the Editor (it reads from disk first); a phone takes it from its content release, so build and publish one, or rebuild the player |
 | Setting `excludePlatforms` on `Arknights.asmdef` | Drops the entire front-end from the Android build. The game will not run on a device |
 | Moving a `.cs` without its `.meta` | Breaks every reference to it. Move both, or move it inside Unity |

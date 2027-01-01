@@ -28,30 +28,37 @@ namespace Manager {
         }
 
         /// <summary>
-        /// Lua脚本在磁盘上的位置 / Where a Lua module lives on disk: under Assets/Arknights/Resources/,
-        /// so the Editor reads the file as it is saved.
+        /// Lua脚本在磁盘上的内容 / A Lua module's text as it is saved on disk, under Assets/Arknights/Resources/;
+        /// null when there is no such file, and on a device always.
         ///
-        /// 设备上读 Resources / On a device there is no such file, and the scripts are in no
-        /// AssetBundle: AssetLoader's Asset.Load falls back to Resources.Load("LuaScripts/UI/HomeUI.lua"),
-        /// which is this same file built into the player. That is why the folder is under Resources -
-        /// outside it, a phone had no Lua at all and the front-end never started.
+        /// 设备上先读发布 / A device takes the script out of its content release - each folder of scripts is a
+        /// bundle of its own, LuaScripts/UI for one - so a fix to one reaches an APK already out. With no
+        /// release it is the same file built into the player, which is why the folder stays under Resources:
+        /// outside it, a phone had no Lua at all and the front-end never started. An Editor set to play from
+        /// built or downloaded bundles does as a device does.
         /// </summary>
-        private static string ScriptDiskPath(string module) {
-            return Path.Combine(Application.dataPath, "Arknights", "Resources",
+        private static string ReadFromDisk(string module) {
+#if UNITY_EDITOR
+            string path = Path.Combine(Application.dataPath, "Arknights", "Resources",
                 luaScriptsFolder + module.Replace(".", "/") + ".lua.txt");
+            if (BundleSimulation.Active && File.Exists(path)) return File.ReadAllText(path);
+#endif
+            return null;
         }
 
         private static byte[] LuaFolderLoader(ref string filepath) {
-            string scriptPath = ScriptDiskPath(filepath);
+            string text = ReadFromDisk(filepath);
+            if (text == null) return null;
+
             filepath = luaScriptsFolder + filepath.Replace(".", "/") + ".lua.txt";
-            return !File.Exists(scriptPath) ? null : Encoding.UTF8.GetBytes(File.ReadAllText(scriptPath));
+            return Encoding.UTF8.GetBytes(text);
         }
 
         public static string LoadLuaText(string filepath) {
             //和LuaFolderLoader一样先查磁盘, 这样没有AB包也能跑RuaUI界面
             //Check disk first, mirroring LuaFolderLoader, so RuaUI screens work without bundles.
-            string diskPath = ScriptDiskPath(filepath);
-            if (File.Exists(diskPath)) return File.ReadAllText(diskPath);
+            string saved = ReadFromDisk(filepath);
+            if (saved != null) return saved;
 
             filepath = luaScriptsFolder + filepath.Replace(".", "/") + ".lua";
             string[] args = filepath.Split('/');

@@ -40,6 +40,8 @@ public class SmallDataTests
     [TestCase(Resources + StoryManager.ScriptFolder, StoryManager.ScriptFolder)]
     [TestCase(Resources + GachaBannerLibrary.LoadPath, GachaBannerLibrary.LoadPath)]
     [TestCase("Assets/Manufacture/Resources/Manufacture", "Manufacture")]
+    [TestCase(Resources + "LuaScripts/Global", "LuaScripts/Global")]
+    [TestCase(Resources + "LuaScripts/UI", "LuaScripts/UI")]
     [TestCase("Assets/Arknights/Backgrounds/Story", StoryManager.BackgroundFolder)]
     public void EverythingInTheFolderIsInTheBundleItIsLookedUpIn(string folder, string path)
     {
@@ -59,6 +61,18 @@ public class SmallDataTests
         // 只问有没有 / Asked for by name and not loaded: CI does not fetch the pictures themselves from LFS.
         Assert.That(Asset.InBundle(StoryManager.BackgroundFolder, "rhodes_deck"), Is.True);
         Assert.That(GachaBannerLibrary.Load().banners, Is.Not.Empty.And.All.Not.Null);
+    }
+
+    // 新建的脚本文件夹 / A folder of scripts added later must get its bundle name, or only a new APK could change it.
+    [Test]
+    public void EveryLuaScriptIsInABundle()
+    {
+        foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { Resources + "LuaScripts" }))
+        {
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            string folder = Path.GetDirectoryName(path).Replace('\\', '/').Substring(Resources.Length).ToLowerInvariant();
+            Assert.That(AssetDatabase.GetImplicitAssetBundleName(path), Is.EqualTo(folder), path);
+        }
     }
 
     // 没有发布也能玩 / With no release at all the APK's own copy answers.

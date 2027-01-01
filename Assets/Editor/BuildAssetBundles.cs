@@ -9,6 +9,7 @@ using Promuse.Content.Editor;
 using Promuse.Contracts.Content;
 using UnityEditor;
 using UnityEngine;
+using XLua;
 
 namespace Arknights.EditorTools {
     /// <summary>
@@ -31,6 +32,7 @@ namespace Arknights.EditorTools {
         private const string RawFolder = BuildFolder + "/raw";
         private const string LibraryBundle = "songs/library";
         private const string OperatorFolder = "Assets/Arknights/Resources/Meta/Char";
+        private const string ScriptFolder = "Assets/Arknights/Resources/LuaScripts";
         private const string MusicBundles = "audio/music/";
         private const int ReleasesKept = 3;
 
@@ -110,6 +112,13 @@ namespace Arknights.EditorTools {
                                  "the placeholders, even where the one before it had the art.");
             }
 
+            // 语法错一个字, 所有手机进不了主界面 / One script that does not compile, and Home opens on no phone that takes it.
+            string[] broken = BrokenScripts();
+            if (broken.Length > 0) {
+                Debug.LogError("[BuildAssetBundles] These Lua scripts do not compile, so there is no release:\n  " + string.Join("\n  ", broken));
+                return false;
+            }
+
             string[] fixes = AssetDatabase.GetAssetPathsFromAssetBundle(UiFixes.Bundle);
             if (fixes.Length > 0) {
                 Debug.Log($"[BuildAssetBundles] Screens in this release, over the APK's own: {string.Join(", ", fixes.Select(Path.GetFileNameWithoutExtension))}.");
@@ -166,6 +175,22 @@ namespace Arknights.EditorTools {
             AssetDatabase.GetAllAssetBundleNames()
                 .Where(name => AssetDatabase.GetAssetPathsFromAssetBundle(name).Any(path => path.StartsWith("Assets/")))
                 .OrderBy(name => name, StringComparer.Ordinal).ToArray();
+
+        /// <summary>Every Lua script that does not compile as a phone reads it, with Lua's own message. Compiled, never run.</summary>
+        private static string[] BrokenScripts() {
+            var broken = new List<string>();
+            using (var lua = new LuaEnv()) {
+                foreach (string guid in AssetDatabase.FindAssets("t:TextAsset", new[] { ScriptFolder })) {
+                    string path = AssetDatabase.GUIDToAssetPath(guid);
+                    try {
+                        lua.LoadString<LuaFunction>(LuaEnvManager.WithoutBom(AssetDatabase.LoadAssetAtPath<TextAsset>(path).bytes), path).Dispose();
+                    } catch (LuaException e) {
+                        broken.Add(e.Message);
+                    }
+                }
+            }
+            return broken.ToArray();
+        }
 
         private static bool IsBorrowed(string name) =>
             name.StartsWith(MusicBundles) || name == LocalCharArt.RegistryBundle || name.StartsWith(LocalCharArt.OperatorBundles);
