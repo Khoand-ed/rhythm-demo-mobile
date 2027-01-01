@@ -111,6 +111,9 @@ InitTestScene*.unity*
 /[Aa]ssets/StreamingAssets/
 /[Aa]ssets/StreamingAssets.meta
 
+# What one build was made from - written before every player build (BuildInfoWriter).
+/[Aa]ssets/Promuse.Net/Resources/BuildInfo.json*
+
 # Content releases - the same menu. They hold music that is not ours to publish: never track them.
 /ContentBuild/
 
