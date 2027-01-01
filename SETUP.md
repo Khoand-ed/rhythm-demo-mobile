@@ -243,8 +243,19 @@ builds one). The admin page's **Content** tab lists the releases uploaded to thi
   changed a chart or an operator. Its players' runs are refused until a new release is live.
 
 The files are kept in `server/src/Promuse.Api/App_Data/content/` (gitignored; `Content:Directory`
-moves it), not in the database. The game does not ask for a release yet: it plays from the one in
-its APK.
+moves it), not in the database.
+
+**On the phone.** Once a launch, before the title, the game installs the release its APK brought and then
+asks the server which one is live for its build. If that is another, it downloads what it lacks, checks
+every file's hash and opens with the new one; a download cut short goes on from there, and the release
+before it stays in use until the new one is whole. With no server to ask, or nothing live for its build,
+it opens with what it has. A build older than the remote config's minimum is told to update.
+
+**In the Editor** Play Mode does none of this. To try it, make a release live on the local server, tick
+`Arknights/AssetBundles/Editor Downloads Content` and press Play in the `StartMenu` scene: the Editor asks
+for the content of the code as it is now, and downloads into `persistentDataPath/content`.
+
+The screen is `Resources/Prefab/Boot/ContentUpdateScreen`, built by `Arknights/Content/Build Update Screen`.
 
 Every item field on the admin page - mail attachments, sign-in squares, event rewards and shop,
 campaign drops - is a picker reading `1 · Orundum`. The names come from `server/data/items.json`,
